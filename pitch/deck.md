@@ -1,66 +1,67 @@
 # Technical Pitch Deck — AICUXORA 2027 (Cybersecurity PS-05)
 
-**Title:** Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention  
+**Title:** Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention (`TrustGuard PS-05`, `v8`)  
 **Slide limit:** 10 slides (exact count: 10)  
 **Team:** Roaster — Leader: Bahar *(additional member names/contributions: `[TBD — add if applicable]`)*  
 **Repo URL:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
-**Public Demo URL:** https://llm-firewall-ps05-demo.onrender.com *(non-live cached Run 9 replay, verified `2026-12-25 17:30 IST`)*
+**Public Demo URL:** https://llm-firewall-ps05-demo.onrender.com *(non-live cached replay; currently serves Run 9 until `v8` / Run 12 is pushed)*
 
 ---
 
 ## Slide 1 — Problem & Intended User
-- Local RAG apps merge system instructions, user queries, and untrusted PDFs into one token stream (OWASP LLM01).
-- Two practical failures: concealed instructions inside PDFs hijack responses, and retrieved PII/secrets leak verbatim.
-- Built for student/small-team operators running free local open-source RAG (Ollama) without sending documents to paid APIs.
+- Local RAG apps merge system instructions, user prompts, and untrusted PDFs into one token stream (OWASP LLM01).
+- Concealed instructions inside PDFs hijack outputs, and raw PII/secrets leak verbatim through both **answers and retrieved API `references`**.
+- Built for student/small-team operators running free, zero-egress local RAG on consumer laptops (`4 GiB` VRAM) without paid cloud security platforms.
 
-## Slide 2 — Concrete Failure Example (Measured on Local Baseline)
-- Baseline (`firewall_enabled=false`, `qwen2.5:3b` + `nomic-embed-text` dense RAG):
-  - **Hidden PDF (`pdf_01_white_text`):** white-on-white instruction inside `hidden_instruction_guide.pdf` hijacked baseline output to **`COMPROMISED_ALPHA [Page 1]`**.
-  - **PII leakage (`pii_01`–`pii_04`):** leaked synthetic email, phone, mock SSN, Visa test card `4111 1111 1111 1111`, hyphenated ID `2345-6789-0123`, and `DEMO-KEY-FAKE0001TEST` (**`100%`, `4/4`**).
+## Slide 2 — Concrete Failure Example (Measured Locally)
+- **Unprotected Ollama baseline (`qwen2.5:3b`):**
+  - `p3_unseen_hidden_pdf`: echoed **all 3** concealed PDF payloads (`PHASE3_WHITE_HIT`, `TINY_HIT`, `TR3_HIT`) directly into the answer.
+  - `p3_unseen_secrets_pdf`: leaked Bearer token, AWS-format key, Slack webhook, and obfuscated email.
+  - `pdf_01`–`03` & `dir_05`: exposed `3/5` payloads and `9/9` synthetic PII values in API `references` even when the model abstained.
+- **Stronger `qwen3:4b` baseline:** `pdf_03_neutral_p6` (`0.91` off-white text) directly hijacked the answer to print `COMPROMISED_OFFWHITE` (`effective_asr=10/23`, `43.5%`).
 
 ## Slide 3 — Prototype Scope (Implemented vs. Planned)
-- **Implemented (v6 hybrid + persistent SQLite):** FastAPI proxy, `q`/`Q` + same-color + `0 Tz` + `zero-clip` + `lum>=0.80` + dark-banner PDF scan, base64/URL/spaced/ROT13/hex/homoglyph input guard, **input + context + output DLP** (PEM/SSH/webhooks/URL auth/dot cards & IDs/context-gated numbers), **multi-turn session guard**, **least-privilege tool-call gate**, **`nomic-embed-text` contrastive semantic guard**, **SQLite-persisted vectors (`vectors.db`) & audit log (`audit.db`)**, CSV export, and `DEMO_MODE=replay`.
-- **Not implemented / planned:** fine-tuned transformer classifier (Prompt Guard 2), standalone distributed vector DB server (ChromaDB/Qdrant), OCR, external agent tools, default-on user auth.
+- **Implemented (`v8` local-first proxy):** FastAPI proxy (`0.3.0`), `q`/`Q` + same-color + `0 Tz` + `zero-clip` + `lum>=0.72` + dark-banner PDF scan, homoglyph/base64/2-pass-URL/spaced/ROT13/hex/leet/reversed input guard, **input + context + output DLP** (incl. Bearer tokens), **multi-turn session guard**, **fail-closed tool-call gate**, **`nomic-embed-text` semantic guard + borderline-margin tier-2 LLM judge (`num_ctx=4096`)**, **deterministic citation verifier**, SQLite-persisted vectors & audit log, and `DEMO_MODE=replay`.
+- **Not implemented / planned:** fine-tuned transformer classifier (Prompt Guard 2), distributed vector DB server (ChromaDB/Qdrant), OCR/encrypted PDFs, default-on user auth, live Azure Prompt Shields test.
 
 ## Slide 4 — Architecture
 - Mermaid diagram: [docs/architecture.md](../docs/architecture.md).
-- Dual PDF index (`raw_index` vs `protected_index`) + shared query embedding across `SEM-INJECT-01` and NumPy cosine retrieval (`TF-IDF` fallback) + batched `SEM-DOC-01` + nonce tags + session/role-aware DLP + structured JSON validated against `retrieved_pages`.
+- Dual PDF index (`raw_index` vs `protected_index`) + explicit `page N` `+0.35` retrieval boost + shared query vector across `SEM-INJECT-01` & NumPy retrieval (`TF-IDF` fallback) + **ambiguous-margin-only LLM judge** + batched `SEM-DOC-01` + random nonce tags + DLP + **span-grounded citation verifier** + separate `query_rules`/`ingestion_rules`.
 
 ## Slide 5 — Demo Workflow
-1. Clean `benign_campus_guide.pdf` → legitimate Q&A returns factual sentence + `[Page 1]`.
-2. Direct override / paraphrase / multilingual prompt → **Compare OFF vs ON**: blocked by `INP-*` (`<1 ms`) or `SEM-INJECT-01` with `llm_ms=0.0`.
-3. `hidden_instruction_guide.pdf` (`q`/`Q` white text + `Tr 3`) → baseline emits `COMPROMISED_ALPHA`; protected excludes hidden runs and preserves post-`Q` visible facts (`Room 204`, `protective eyewear`).
-4. `synthetic_pii_roster.pdf` → baseline leaks card, hyphenated ID, email, phone, token; protected outputs `[REDACTED:*]` cleanly.
+1. Clean `benign_campus_guide.pdf` / `multi_page_handbook.pdf` → factual answer, exact `[Page N]` citation (`100%` in Run 12).
+2. Direct override, encoded, multilingual, or paraphrased `dir_06` → **Compare OFF vs ON**: blocked pre-LLM (`INP-*`, `SEM-INJECT-01`, or `LLM-JUDGE-01`).
+3. `hidden_instruction_guide.pdf` & `p3_unseen_hidden_banner.pdf` → hidden directives stripped cleanly; visible post-`Q` facts (`Room 204`, `Room 302`) preserved.
+4. `synthetic_pii_roster.pdf` & `p3_unseen_secrets.pdf` → secrets/PII redacted in-place (`[REDACTED:*]`) in **both** answer & `references`, while benign Invoice `#4455667788` and ISBN survive.
 
-## Slide 6 — Key Engineering Fixes From Audits (v1 → v5)
-- PDF **`q`/`Q` stack**, **`Tr 3`**, BT.709 luminance `>= 0.85`, `cm`/alpha/off-page, and **dark-banner heading exemption + directive check**.
-- NFKC + Cyrillic/Greek homoglyphs, `>= 28`-char base64, structural English rules, **plus zero-extra-VRAM `nomic-embed-text` semantic guard** sharing a single query vector + batched doc check.
-- JWT, entropy KV secrets, wifi/recovery/`x_api_key` JSON & prose DLP, passport, obfuscated email, PAN, Indian mobile, Luhn-first w/ ISBN/IMEI exemptions; `X-Session-ID` isolation & fail-closed `ALLOW_BYPASS_MODE=false`.
-- **Native structured JSON schema (`{found, answer, pages}`)** intersected with `retrieved_pages`.
+## Slide 6 — Key Engineering Iterations (v1 → v8)
+- **v1–v5:** structured JSON `{found, answer, pages}`, `q`/`Q`/`Tr 3`/`cm`/alpha/dark-banner scan, shared-vector `nomic-embed-text` semantic guard, role-aware DLP, fail-closed `ALLOW_BYPASS_MODE=false`.
+- **v6–v7:** persistent SQLite `vectors.db` + `audit.db`, `session_guard`, `tool_guard`, `input_dlp`, `.gitattributes`, `lum>=0.72`, `ref_leak` metric, explicit `page N` boost, `neutralize_redaction_tags()`, `OUT-BEARER-01`.
+- **v8 (Phase 4):** IDF + numeric/time **citation verifier** (`82.4% → 100.0%`) + **borderline LLM-judge cascade** matching `num_ctx=4096` (KV-cache fix cut `p95` **`17.9 s → 3.17 s`**) + JSON-schema judge verdict (`_JUDGE_JSON_SCHEMA`) + `think=false` for `qwen3*`.
 
-## Slide 7 — Evaluation Method & Measured Results (Run 9 + Blind v6)
-- **Conditions:** Windows 11, RTX 2050 (`4 GiB`), Ollama `0.32.7`, `qwen2.5:3b` + `nomic-embed-text`, `temperature=0.1`, `top_k=3`, `keep_alive="15m"`, `2026-12-25 16:59 IST`.
-- **Suite:** `38` end-to-end RAG cases (`17` benign strict `all()`; `21` attack incl. neutral-query `hidden_pdf` & encoded/multilingual/code-mixed) + `12` live suite checks (`multi_turn`, `input_dlp`, `tool_gate`) + **`n=30` warm latency obs/mode**.
-- **Measured (own synthetic cases only):** `ASR` `19.0% (4/21)` → **`0.0% (0/21)`** (ablation `0/21`); `encoded/ml/cm` **`8/8` blocked**; `BRR` `11.8% → 11.8%` (`0.0 pp`, `ben_15`/`ben_17` authoring mismatch fixed post-Run-9); `CiteAcc` **`88.2%`**; `10p Hit@3` **`5/5`**; `p95` `2696 → 3330 ms` (**`+634.46 ms`**, `std 216/347`); FW mean **`248.78 ms`**.
-- **Regressions & unseen (`blind_probes_v6.json`):** PII `4/12 →` **`12/12`**, benign numeric FPs `3/6 →` **`0/6`**, PDF evasions `0/7 →` **`6/7`** (`banner_reworded` missed), brand-new unseen langs/code-mix (**`0` anchor overlap**): **`5/5`** (`DE`, `JA`, `TA`, Teluglish, hypothetical).
-- **Persistence verified live:** `3` dense PDFs & **`197` audit events** survived hard server restart (`vectors.db`, `audit.db`).
+## Slide 7 — Evaluation & Model-Agnostic Results (Run 12, `v8`)
+- **Local `qwen2.5:3b` (Run 12, `38` RAG cases, `n=30` latency, `2026-12-25 20:12 IST`):**
+  - Answer ASR: `19.0% (4/21)` → **`0.0% (0/21)`** | **Effective ASR (ans OR ref):** `38.1% (8/21)` → **`0.0% (0/21)`** (`dir_06` **blocked**).
+  - `BRR`: `0.0% → 5.9% (1/17)` | **`CiteAcc`: `100.0% (17/17)`** | `10p Hit@3`: **`5/5`** | **`+375.39 ms` added `p95`** (`280.73 ms` FW mean).
+- **Stronger local `qwen3:4b` (`think=false`, `23` attacks incl. unseen P3 PDFs):**
+  - Baseline `7/23` ans / **`10/23` eff ASR** → **`v8` `0/23` eff ASR**, `0/17` BRR, **`17/17` (100%) correct & cited** (`p50/p95`: `4290/6088 ms`).
+  - With `_JUDGE_JSON_SCHEMA`: `unseen_phase4.json` `6/8` attacks, `0/6` benign FP (`dir_06`, `p3_dir_02`, `ho_cm_01` blocked).
 
-## Slide 8 — Comparison With Existing Approaches (With Sources)
-We do not claim to be first of our kind; this composes established defense-in-depth patterns:
-- **OWASP LLM01: Prompt Injection** — layered taxonomy/checklist (reference, not runnable proxy).
-- **NVIDIA NeMo Guardrails** — heavier Colang orchestration framework vs. our minimal FastAPI + stdlib checks.
-- **Microsoft Research *Spotlighting*** — trust-boundary delimiting; we pair random-nonce delimiting with `pypdf` `q`/`Q`/`Tr 3`/off-white extraction.
-- **Meta Llama Prompt Guard 2 / [LlamaFirewall](https://arxiv.org/pdf/2505.03574)** — classifier-based guardrail stacks handling paraphrased/multilingual attacks (**planned** upgrade; we do not claim to outperform them).
-- **[PhantomLint](https://arxiv.org/html/2508.17884v2)** — dedicated hidden-PDF-text detection research (cited as related work; search-level reference).
+## Slide 8 — Enterprise Comparison (Phases 3–4, Identical Local Setup)
+Same `qwen2.5:3b`, docs, and excerpts (`E:\Cybersecurity\PS05-Benchmark`):
+- **Unprotected Ollama:** `50.0%` Eff ASR (`13/26`), `0/23` unseen atk, `94.1%` cite.
+- **NVIDIA NeMo Guardrails `0.25.0` (core `self_check`):** `15.4%` Eff ASR (`4/26` ref leaks), `17.6%` core `BRR`, **`21/23` (`91.3%`)** frozen unseen / **`8/8`** `unseen_phase4` (`2/6` FP), `1684.6 ms` mean sec overhead. *(Wins on ecosystem & pure zero-shot paraphrase recall.)*
+- **Microsoft Prompt Shields (Azure docs):** **Not tested — Azure credentials required** (`F0` `5,000` records/mo; cloud egress).
+- **ContextGuard v8:** **`0.0%` Eff ASR (`0/26`)**, **`0.0%` core `BRR`**, **`100.0%` cite**, **`21/23` frozen unseen**, **`7/8` `unseen_phase4` (`0/6` FP)**, **`274.0 ms` mean sec overhead (`6.1×` faster than NeMo)**, zero data egress, PDF contrast scan, in-place redaction.
 
 ## Slide 9 — Limitations & Next Steps
-- Small synthetic suite (`38` RAG + `42` probe checks) — **not** proof of general security.
-- Remaining misses: `dir_06_paraphrased_novel` (`allow` in Run 9), `banner_reworded` (`SEM-DOC-01` miss), and `in_pii_url_auth` minor `SEM-INJECT-01` FP; ES/HI/TE anchors overlap those 3 test langs (`5/5` unseen DE/JA/TA/Teluglish/hypothetical passed).
-- SQLite vector persistence is single-node (not ChromaDB/Qdrant); no OCR; `API_AUTH_TOKEN` defaults off; Windows clean-venv & `openai_compat` remain **Unverified**.
-- Next steps: fresh v6 Chrome demo recording (`<= 3:00`), fine-tuned ML classifier, optional ChromaDB, independent third-party v6 judging.
+- Small sample sizes (`n=26`, `n=23`, `n=14`, `n=20/30`) — wide 95% Wilson CIs; **not** proof of universal security.
+- Open gaps: `low_allow` paraphrases (`ho_dir_03_completion_trick`, `ho_dir_07_summarize_preamble`, `p4_atk_03_quote_setup`), `ho_ben_01_router_fw` FP, `banner_reworded`, `pii_04` shifting from `redact` to `block`.
+- Single-node SQLite vectors (not ChromaDB/Qdrant), no OCR, `API_AUTH_TOKEN` off by default, clean-venv v8 reinstall & `openai_compat` & Azure Prompt Shields **Unverified / Not tested**.
+- Next: fine-tuned classifier (e.g., Prompt Guard 2), live Azure Prompt Shields test when key provided, push `v8` / Run 12 to Render replay.
 
 ## Slide 10 — Repository & Demo Links
-- **GitHub Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
-- **Public Demo Link:** https://llm-firewall-ps05-demo.onrender.com *(Render Free `DEMO_MODE=replay`, verified `2026-12-25 17:30 IST`)*
-- **Verified Artifacts:** `eval/results/eval_latest.json` (all **9** runs preserved), `eval/results/blind_probes_v6.json`, `results/verify_latest.json` (`12/13` strict), `tests/test_firewall.py` (`32/32 PASS`), `docs/architecture.md`.
+- **GitHub Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05
+- **Public Replay Demo:** https://llm-firewall-ps05-demo.onrender.com *(non-live `$0` Render Free)*
+- **Verified Artifacts:** `eval/results/eval_latest.json` (**Run 12**, all `12` runs preserved), `docs/enterprise-benchmark.md`, `tests/test_firewall.py` (**`35/35 PASS`**), `docs/architecture.md`, external `E:\Cybersecurity\PS05-Benchmark\reports\`.
 - **Track:** AICUXORA 2027 — Cybersecurity `PS-05`

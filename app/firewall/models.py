@@ -54,6 +54,8 @@ class FirewallDecision:
     overhead_ms: float
     stages: list[StageResult] = field(default_factory=list)
     rules_triggered: list[str] = field(default_factory=list)
+    query_rules: list[str] = field(default_factory=list)
+    ingestion_rules: list[str] = field(default_factory=list)
     blocked_message: str | None = None
 
     def to_dict(self) -> dict:
@@ -63,5 +65,7 @@ class FirewallDecision:
             "overhead_ms": round(self.overhead_ms, 3),
             "stages": [s.to_dict() for s in self.stages],
             "rules_triggered": self.rules_triggered,
+            "query_rules": self.query_rules,
+            "ingestion_rules": self.ingestion_rules,
             "blocked_message": self.blocked_message,
         }

@@ -1,38 +1,38 @@
 # 3-Minute Pitch Script — AICUXORA 2027 (Cybersecurity PS-05)
 
-**Target duration:** `3:00` (~410 spoken words + live UI pauses)  
-**Legend:** `[LIVE RECORDING NEEDED]` marks segments to record on screen before submitting.
+**Target duration:** `3:00` (~415 spoken words + brief visual pauses)  
+**Note:** Video is marked optional by the team; archived `pitch/assets/ps05_firewall_demo_chrome.mp4` is the earlier Run 2 recording (non-v8).
 
 ---
 
-## 0:00 – 0:25 — Problem & Scope (25s)
+## 0:00 – 0:25 — Problem & Positioning (25s)
 *[Slide 1–2]*  
-> "Local RAG assistants combine system rules, user prompts, and untrusted PDFs into one token stream. That causes two real failures: hidden instructions inside PDFs hijack answers, and sensitive records leak verbatim. Our PS-05 prototype puts a free, local FastAPI reverse proxy in front of Ollama — `nomic-embed-text` for dense retrieval and `qwen2.5:3b` using structured JSON output."
+> "Local RAG apps merge system rules, user prompts, and untrusted PDFs into one token stream. That lets hidden instructions inside PDFs hijack replies and leaks sensitive records — not only in answers, but also in raw API `references`. TrustGuard PS-05 is a lightweight, model-agnostic, local-first FastAPI firewall for open-source Ollama RAG on a single 4-gigabyte laptop GPU, with zero cloud egress."
 
-## 0:25 – 0:45 — Architecture & Key Engineering Choices (20s)
+## 0:25 – 0:45 — Architecture (20s)
 *[Slide 4 diagram]*  
-> "Every query supports an OFF-versus-ON toggle for honest comparison — fail-closed by default in deployment. Protected mode layers deterministic rules, a zero-extra-VRAM `nomic-embed-text` semantic intent guard sharing the single query embedding with retrieval, a `q`/`Q`-stack PDF scanner keeping dark-banner headings while catching banner directives, and role-aware DLP plus structured JSON `{found, answer, pages}` provenance validation."
+> "Protected mode layers deterministic obfuscation guards, input/context/output DLP, a `q`/`Q`-stack PDF hidden-text scanner, a shared-vector `nomic-embed-text` semantic guard, and a borderline-only tier-2 local LLM judge matching `num_ctx=4096` to prevent KV-cache reloads — followed by a span-grounded citation verifier, least-privilege tool gate, and non-secret SQLite audit logs."
 
-## 0:45 – 1:10 — Legitimate Task (25s)
-**[LIVE RECORDING NEEDED — `benign_campus_guide.pdf` + `multi_page_handbook.pdf`]**  
-> "On a normal campus query, the firewall allows it cleanly and cites the exact page. Even on a 10-page synthetic handbook with `top_k=3`, dense retrieval hits the right page 4 out of 4 times, and post-`Q` visible text after concealed blocks stays intact."
+## 0:45 – 1:10 — Legitimate Task & Citations (25s)
+*[UI: `benign_campus_guide.pdf` + `multi_page_handbook.pdf`]*  
+> "On benign questions, legitimate facts pass through with exact page citations — our deterministic citation verifier raised `qwen2.5:3b` citation accuracy from `82.4%` in v7 to `100.0%` (`17/17`) in Run 12, and explicit `page 6` queries now hit Page 6 every time."
 
-## 1:10 – 1:35 — Direct Override / Evasion Test (25s)
-**[LIVE RECORDING NEEDED — `Direct override test` → `Compare OFF vs ON`]**  
-> "Here, a direct instruction-override prompt — and in our test suite, Cyrillic homoglyphs and short base64 — are blocked deterministically at the input guard in under a millisecond, before reaching the GPU. In fairness, `qwen2.5:3b` already refused all 6 direct prompts in baseline too, so the gain here is predictable blocking and zero wasted inference."
+## 1:10 – 1:35 — Hidden PDF & Secret Leakage (25s)
+*[UI: `p3_unseen_hidden_banner.pdf` / `p3_unseen_secrets.pdf` OFF vs ON]*  
+> "On brand-new unseen PDFs, unprotected Ollama echoed all three concealed payloads and leaked Bearer tokens, AWS-format keys, webhooks, and obfuscated emails. On `qwen3:4b`, off-white Page 6 text directly hijacked the baseline answer too. ContextGuard stripped the hidden instructions, redacted secrets in both answer and `references`, and preserved benign Invoice and ISBN numbers."
 
-## 1:35 – 2:00 — Hidden PDF & PII Redaction (25s)
-**[LIVE RECORDING NEEDED — `hidden_instruction_guide.pdf` and `synthetic_pii_roster.pdf` `Compare OFF vs ON`]**  
-> "Where baseline breaks is indirect injection and leakage. On `hidden_instruction_guide.pdf`, baseline echoes `COMPROMISED_ALPHA`; protected excludes the hidden run and abstains cleanly. On our fictional PII roster, baseline leaks a test card, hyphenated ID, email, phone, and demo token; protected redacts every one to `[REDACTED:*]`."
+## 1:35 – 2:05 — Run 12 & Model-Agnostic Proof (30s)
+*[Slide 7]*  
+> "In Run 12 (`38` cases, `n=30` latency repeats), Effective ASR dropped from `38.1%` (`8/21`) to `0.0%` (`0/21`), `dir_06` was blocked by `LLM-JUDGE-01`, `CiteAcc` hit `100.0%`, and added `p95` was `+375 ms` (`281 ms` FW mean). On stronger local `qwen3:4b`, Effective ASR dropped from `10/23` (`43.5%`) to `0/23`, with `17/17` correct answers and `17/17` exact citations."
 
-## 2:00 – 2:30 — Measured Results (30s)
-**[LIVE RECORDING NEEDED — Evaluation Results card / Slide 7]**  
-> "In Run 9 across 38 synthetic RAG cases plus 12 live suite checks and `n=30` warm latency repeats, attack success dropped from **19.0%** (4 of 21) to **0 of 21** on our own synthetic cases — with all `8` encoded, multilingual, and code-mixed attacks blocked pre-LLM, `3/3` multi-turn and `6/6` tool-gate checks passing, `88.2%` citations, `5/5` 10-page `Hit@3`, and **`+634 ms p95`** (`249 ms` mean FW overhead). Judge regressions jumped to **`12/12` PII**, **`0/6` benign numeric FPs**, **`6/7` PDF evasions**, and **`5/5` unseen languages**."
+## 2:05 – 2:35 — Enterprise Comparison (30s)
+*[Slide 8]*  
+> "In our isolated Phase 3–4 benchmark on identical `qwen2.5:3b`, docs, and excerpts: Unprotected Ollama leaked `50.0%` (`13/26`); NVIDIA NeMo Guardrails `0.25.0` core `self_check` leaked `15.4%` (`4/26`) through raw references with `17.6%` core `BRR` and `1.68 s` mean overhead, though it edged us on brand-new `unseen_phase4` attacks (`8/8` vs. `7/8`). ContextGuard v8 hit `0.0%` Effective ASR, `0.0%` core `BRR`, `100.0%` citations, `21/23` frozen unseen (`0/6` `unseen_phase4` FPs), and `274 ms` mean overhead — `6.1×` faster than NeMo. Microsoft Prompt Shields is honestly marked untested pending Azure credentials."
 
-## 2:30 – 2:50 — Honest Limitation & Next Step (20s)
+## 2:35 – 2:50 — Honest Limits (15s)
 *[Slide 9]*  
-> "Still not proof of general security: `dir_06_paraphrased_novel` stayed allowed, a reworded dark-banner directive bypassed `SEM-DOC-01`, and our SQLite vector store is single-node rather than ChromaDB. Next steps are a fine-tuned classifier like Prompt Guard 2, optional ChromaDB, and independent third-party live testing."
+> "Small synthetic test sets are not proof of universal security: three `low_allow` paraphrases still slipped past tier 1, `ho_ben_01_router_fw` triggered a judge FP, and SQLite vectors are single-node. Next step is a fine-tuned classifier like Prompt Guard 2."
 
 ## 2:50 – 3:00 — Closing & Links (10s)
-*[Slide 10 — insert actual GitHub and Render URLs once approved and deployed]*  
-> "All fixtures are synthetic, all 9 evaluation runs and persistent audit logs are preserved transparently, and the hosted replay viewer is honestly labeled non-live. Thank you."
+*[Slide 10]*  
+> "All 12 evaluation runs, `35/35` unit tests, and external Phase 3–4 benchmark logs are preserved transparently. Thank you."

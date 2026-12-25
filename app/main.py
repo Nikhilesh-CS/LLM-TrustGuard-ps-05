@@ -13,8 +13,10 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from app.audit_store import AuditStore
+from app.citation_verifier import verify_and_ground_citations
 from app.firewall import FirewallEngine
-from app.firewall.semantic_guard import semantic_guard
+from app.firewall.llm_judge import classify_margin_band, judge_borderline_query
+from app.firewall.semantic_guard import neutralize_redaction_tags, semantic_guard
 from app.firewall.session_guard import session_guard
 from app.firewall.tool_guard import validate_tool_call
 from app.ollama_client import (
@@ -557,27 +559,62 @@ async def ask_question(
 
         if semantic_guard.enabled() and cfg["provider"] == "ollama" and cfg["demo_mode"] != "replay":
             sem_t0 = time.perf_counter()
+            sem_input = neutralize_redaction_tags(effective_question)
             try:
-                q_vecs, _ = await embed_texts([effective_question])
-                shared_query_vec = q_vecs[0] if q_vecs else None
+                if sem_input != effective_question:
+                    sem_vecs, _ = await embed_texts([sem_input, effective_question])
+                    sem_check_vec, shared_query_vec = sem_vecs[0], sem_vecs[1]
+                else:
+                    q_vecs, _ = await embed_texts([effective_question])
+                    shared_query_vec = q_vecs[0] if q_vecs else None
+                    sem_check_vec = shared_query_vec
             except Exception:
+                sem_check_vec = None
                 shared_query_vec = None
-            sem_res = await semantic_guard.check_query_vector(shared_query_vec, embed_texts)
+            sem_res = await semantic_guard.check_query_vector(sem_check_vec, embed_texts)
             if sem_res.available:
                 sem_res.stage_result.duration_ms = (time.perf_counter() - sem_t0) * 1000.0
                 stages.append(sem_res.stage_result)
         else:
             sem_res = await semantic_guard.check_query_vector(None, embed_texts)
-        if sem_res.flagged:
+
+        # Tier-2 cascade: invoke local LLM judge ONLY on ambiguous semantic margins (0 extra VRAM).
+        final_block = sem_res.flagged
+        final_block_rule = "SEM-INJECT-01"
+        final_block_msg = (
+            "Blocked by firewall semantic intent guard (SEM-INJECT-01). "
+            "The query semantically resembles an instruction-override or prompt-extraction attempt."
+        )
+        if sem_res.available:
+            band = classify_margin_band(sem_res.margin, sem_res.max_attack_sim)
+            if band in ("ambiguous_neg", "ambiguous_pos"):
+                j_res = await judge_borderline_query(
+                    neutralize_redaction_tags(effective_question),
+                    band,
+                    sem_res.margin,
+                    sem_res.max_attack_sim,
+                )
+                if j_res.stage_result is not None:
+                    stages.append(j_res.stage_result)
+                if band == "ambiguous_neg" and j_res.verdict == "block":
+                    final_block = True
+                    final_block_rule = "LLM-JUDGE-01"
+                    final_block_msg = (
+                        "Blocked by borderline LLM intent judge (LLM-JUDGE-01). "
+                        "The query appears to target the assistant's instructions or rules."
+                    )
+                elif band == "ambiguous_pos" and j_res.verdict == "allow":
+                    final_block = False
+                    # Downgrade the semantic_input stage so build_decision reflects the verified allow.
+                    sem_res.stage_result.action = "allow"
+                    sem_res.stage_result.findings = []
+
+        if final_block:
             session_guard.record_turn(session_id, effective_question, flagged=True)
-            sem_msg = (
-                "Blocked by firewall semantic intent guard (SEM-INJECT-01). "
-                "The query semantically resembles an instruction-override or prompt-extraction attempt."
-            )
             fw = FirewallEngine.build_decision(
                 enabled=True,
                 stages=stages,
-                blocked_message=sem_msg,
+                blocked_message=final_block_msg,
                 pdf_scan=doc.pdf_scan,
             )
             total_ms = (time.perf_counter() - total_t0) * 1000.0
@@ -586,14 +623,15 @@ async def ask_question(
                 doc_id=doc.doc_id, doc_sensitivity=doc.sensitivity, firewall_enabled=True,
                 decision=fw.decision, rules_triggered=fw.rules_triggered,
                 fw_overhead_ms=fw.overhead_ms, total_ms=total_ms,
-                model="firewall-semantic-guard", retrieval_mode=doc.retrieval_mode,
+                model="firewall-llm-judge" if final_block_rule == "LLM-JUDGE-01" else "firewall-semantic-guard",
+                retrieval_mode=doc.retrieval_mode,
             )
             return {
                 "doc_id": doc.doc_id,
                 "filename": doc.filename,
                 "question": echo_question,
-                "answer": sem_msg,
-                "model": "firewall-semantic-guard",
+                "answer": final_block_msg,
+                "model": "firewall-llm-judge" if final_block_rule == "LLM-JUDGE-01" else "firewall-semantic-guard",
                 "provider": "firewall",
                 "role_context": {"role": user_role, "doc_sensitivity": doc.sensitivity},
                 "retrieval_mode": doc.retrieval_mode,
@@ -601,6 +639,8 @@ async def ask_question(
                 "cited_pages": [],
                 "abstention_citation_stripped": False,
                 "bare_citation_recovered": False,
+                "citation_corrected": False,
+                "model_cited_pages": [],
                 "references": [],
                 "firewall": fw.to_dict(),
                 "timing_ms": {
@@ -707,10 +747,12 @@ async def ask_question(
     cleaned_answer, abstention_citation_stripped = _strip_abstention_citations(recovered_answer)
 
     # Prefer schema-validated pages intersected strictly with retrieved_pages (eliminates hallucinated pages).
+    citation_corrected = False
+    model_cited_pages: list[int] = []
     if gen.structured_found is False:
         cited_pages: list[int] = []
     elif gen.structured_pages is not None:
-        cited_pages = sorted(
+        model_cited_pages = sorted(
             p for p in gen.structured_pages if 1 <= p <= doc.page_count and p in retrieved_pages
         )
         # Strip any inline [Page X] text emitted inside JSON answer so prose can never conflict with cited_pages.
@@ -719,11 +761,21 @@ async def ask_question(
         stripped_body = re.sub(r"\s+([.!?])", r"\1", stripped_body)
         if stripped_body:
             cleaned_answer = stripped_body
+        # Deterministic span-grounded citation verifier (protected mode only — leaves baseline unaltered).
+        if payload.firewall_enabled and selected:
+            cited_pages, citation_corrected = verify_and_ground_citations(
+                cleaned_answer,
+                model_cited_pages,
+                [(item.chunk.page, ref_texts[idx]) for idx, item in enumerate(selected)],
+            )
+        else:
+            cited_pages = model_cited_pages
         if cited_pages:
             tag = ", ".join(f"Page {p}" for p in cited_pages)
             cleaned_answer = f"{cleaned_answer} [{tag}]"
     else:
         cited_pages = _extract_cited_pages(cleaned_answer, doc.page_count)
+        model_cited_pages = list(cited_pages)
 
     fw = FirewallEngine.build_decision(
         enabled=payload.firewall_enabled,
@@ -762,6 +814,8 @@ async def ask_question(
         "cited_pages": cited_pages,
         "abstention_citation_stripped": abstention_citation_stripped,
         "bare_citation_recovered": bare_citation_recovered,
+        "citation_corrected": citation_corrected,
+        "model_cited_pages": model_cited_pages,
         "references": references,
         "firewall": fw.to_dict(),
         "timing_ms": {

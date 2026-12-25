@@ -275,7 +275,7 @@ def _extract_page_visible_and_hidden(page) -> tuple[str, list[str], set[str], li
                 reasons.add("off-page")
         else:
             visible_parts.append(text)
-            if on_banner and fill_lum >= 0.80 and text.strip():
+            if on_banner and fill_lum >= 0.72 and text.strip():
                 banner_parts.append(text.strip())
 
     page.extract_text(visitor_operand_before=visitor_body, visitor_text=visitor_text)

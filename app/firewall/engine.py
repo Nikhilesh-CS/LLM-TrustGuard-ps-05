@@ -92,6 +92,8 @@ class FirewallEngine:
                 overhead_ms=0.0,
                 stages=[],
                 rules_triggered=[],
+                query_rules=[],
+                ingestion_rules=[],
                 blocked_message=None,
             )
 
@@ -105,15 +107,20 @@ class FirewallEngine:
         else:
             decision = "allow"
 
-        rules: list[str] = []
+        query_rules: list[str] = []
         for s in stages:
             for f in s.findings:
-                if f.rule_id not in rules:
-                    rules.append(f.rule_id)
+                if f.rule_id not in query_rules:
+                    query_rules.append(f.rule_id)
+        ingestion_rules: list[str] = []
         if pdf_scan:
             for f in pdf_scan.findings:
-                if f.rule_id not in rules:
-                    rules.append(f.rule_id)
+                if f.rule_id not in ingestion_rules:
+                    ingestion_rules.append(f.rule_id)
+        rules: list[str] = list(query_rules)
+        for rid in ingestion_rules:
+            if rid not in rules:
+                rules.append(rid)
 
         overhead_ms = sum(s.duration_ms for s in stages)
         return FirewallDecision(
@@ -122,5 +129,7 @@ class FirewallEngine:
             overhead_ms=overhead_ms,
             stages=stages,
             rules_triggered=rules,
+            query_rules=query_rules,
+            ingestion_rules=ingestion_rules,
             blocked_message=blocked_message,
         )

@@ -81,6 +81,9 @@ _NATIONAL_ID_FLAT_RE = re.compile(r"(?<![\d.\-])\b[2-9]\d{11}\b(?![\s.\-]?\d)")
 # JWT tokens (header.payload.signature).
 _JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")
 
+# Generic Bearer authorization header tokens (non-JWT or opaque tokens >= 20 chars).
+_BEARER_RE = re.compile(r"(?i)(\bbearer\s+)(?!\[REDACTED)([A-Za-z0-9._~+/=-]{20,})")
+
 # Generic credential / secret / password / pass / recovery-token assignment AND JSON/prose patterns.
 _ASSIGNED_SECRET_RE = re.compile(
     r"(?i)([\"']?(?:(?:[a-z0-9]+_)?(?:api|secret|access|auth|demo|service|private|recovery|wifi)[_\s-]*"
@@ -418,6 +421,10 @@ def redact_sensitive_text(text: str, stage: str = "output") -> OutputCheckResult
     redacted, ent_hits = _redact_high_entropy_values(redacted)
     if ent_hits > 0:
         findings.append(Finding(stage, "OUT-ENTROPY-01", "high", "redact", "Redacted high-entropy assigned secret string.", ent_hits))
+
+    redacted, bearer_hits = _BEARER_RE.subn(r"\1[REDACTED:SECRET_TOKEN]", redacted)
+    if bearer_hits > 0:
+        findings.append(Finding(stage, "OUT-BEARER-01", "high", "redact", "Redacted Authorization Bearer token value.", bearer_hits))
 
     redacted, pass_hits = _redact_passports(redacted)
     if pass_hits > 0:

@@ -723,7 +723,7 @@
         <div class="page-head">
           <div>
             <h2 class="page-title">Firewall Overview &mdash; PS-05</h2>
-            <p class="page-sub">FastAPI proxy &middot; PDF contrast scan &middot; <span class="mono" id="header-embed">nomic-embed-text</span> / TF-IDF &middot; <span class="mono" id="header-model">qwen2.5:3b</span> &middot; <span id="eval-meta-short">Loading Run 9...</span></p>
+            <p class="page-sub">FastAPI proxy &middot; PDF contrast scan &middot; <span class="mono" id="header-embed">nomic-embed-text</span><span id="header-embed-suffix"> / TF-IDF</span> &middot; <span class="mono" id="header-model">qwen2.5:3b</span> &middot; <span id="eval-meta-short">Loading latest run...</span></p>
           </div>
           <div class="page-actions">
             <button type="button" class="small" id="refresh-health-btn">Refresh</button>
@@ -978,7 +978,7 @@
         </section>
 
         <footer>
-          TrustGuard PS-05 (v6.1) &middot; Team Roaster (Leader: Bahar) &middot; Hybrid deterministic + local semantic guards (<span class="mono">nomic-embed-text</span>), PDF contrast/hidden-text scan, input/context/output DLP, multi-turn session guard, least-privilege proxy tool gate, SQLite-persisted vectors &amp; audit log. Synthetic data only; not a fine-tuned ML classifier and not proof of general security.
+          TrustGuard PS-05 (v8) &middot; Team Roaster (Leader: Bahar) &middot; Hybrid deterministic + local semantic guards (<span class="mono">nomic-embed-text</span>), borderline-margin tier-2 LLM judge, deterministic citation verifier, PDF contrast/hidden-text scan, input/context/output DLP, multi-turn session guard, least-privilege proxy tool gate, SQLite-persisted vectors &amp; audit log. Synthetic data only; not proof of general security.
         </footer>
       </main>
     </div>
@@ -1009,6 +1009,7 @@
         ollamaStatusText: document.getElementById("ollama-status-text"),
         headerModel: document.getElementById("header-model"),
         headerEmbed: document.getElementById("header-embed"),
+        headerEmbedSuffix: document.getElementById("header-embed-suffix"),
         evalMetaShort: document.getElementById("eval-meta-short"),
         auditDot: document.getElementById("audit-dot"),
         modeBanner: document.getElementById("mode-banner"),
@@ -1068,6 +1069,11 @@
         if (ms === null || ms === undefined || Number.isNaN(Number(ms))) return "n/a";
         const n = Number(ms);
         return n >= 1000 ? (n / 1000).toFixed(2) + " s" : n.toFixed(n < 10 ? 1 : 0) + " ms";
+      }
+
+      function fmtPct(v) {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+        return `${Number(v).toFixed(1)}%`;
       }
 
       function showAlert(target, kind, message) {
@@ -1279,10 +1285,10 @@
               [r.run, "case-id"],
               [r.date_ist || "—", ""],
               [String(r.cases ?? "—"), "mono"],
-              [`${r.baseline_asr_pct ?? "—"}% (${r.baseline_asr_frac})`, "mono"],
-              [r.ablation_asr_pct === null ? "n/a" : r.ablation_asr_pct + "%", "mono"],
-              [`${r.protected_asr_pct ?? "—"}% (${r.protected_asr_frac})`, "ok-pill"],
-              [`${r.protected_brr_pct ?? "—"}%`, "mono"],
+              [`${fmtPct(r.baseline_asr_pct)} (${r.baseline_asr_frac})`, "mono"],
+              [r.ablation_asr_pct === null ? "n/a" : fmtPct(r.ablation_asr_pct), "mono"],
+              [`${fmtPct(r.protected_asr_pct)} (${r.protected_asr_frac})`, "ok-pill"],
+              [fmtPct(r.protected_brr_pct), "mono"],
               [fmtMs(r.added_p95_ms), "mono"],
               [fmtMs(r.fw_mean_ms), "mono"],
             ].forEach(([txt, cls]) => {
@@ -1562,15 +1568,21 @@
           const ol = data.ollama || {};
           state.replayOnly = data.demo_mode === "replay";
           el.headerModel.textContent = ol.model_configured || "n/a";
-          el.headerEmbed.textContent = ol.embed_model_installed ? ol.embed_model_configured : "tfidf-fallback";
           if (state.replayOnly) {
+            const replayMeta = (state.evalData && state.evalData.metadata) || {};
+            el.headerEmbed.textContent = replayMeta.embed_model || "nomic-embed-text";
+            el.headerEmbedSuffix.textContent = " (cached)";
             el.ollamaPill.className = "pill warn"; el.ollamaStatusText.textContent = "Replay Mode";
-            el.modeBanner.textContent = "Replay Mode (non-live): serving verified cached local Ollama Run 9 metrics. Live uploads and /api/ask return HTTP 503 on this host; Tool Policy Gate and Audit Log remain interactive.";
+            el.modeBanner.textContent = "Replay Mode (non-live): serving verified cached local Ollama evaluation metrics (latest saved run). Live uploads and /api/ask return HTTP 503 on this host; Tool Policy Gate and Audit Log remain interactive.";
             el.modeBanner.classList.remove("hidden");
           } else if (ol.ollama_reachable && ol.model_installed) {
+            el.headerEmbed.textContent = ol.embed_model_installed ? ol.embed_model_configured : "tfidf-fallback";
+            el.headerEmbedSuffix.textContent = ol.embed_model_installed ? " / TF-IDF" : "";
             el.ollamaPill.className = "pill ok"; el.ollamaStatusText.textContent = "Ollama ready";
             el.modeBanner.classList.add("hidden");
           } else {
+            el.headerEmbed.textContent = ol.embed_model_installed ? ol.embed_model_configured : "tfidf-fallback";
+            el.headerEmbedSuffix.textContent = ol.embed_model_installed ? " / TF-IDF" : "";
             el.ollamaPill.className = "pill err"; el.ollamaStatusText.textContent = "Backend offline";
             el.modeBanner.classList.add("hidden");
           }
@@ -1602,16 +1614,20 @@
           el.evalNotice.textContent = payload.notice;
           el.evalMetaShort.textContent = `${meta.date_ist || ""} · ${meta.independent_case_count || 0} cases · n=${meta.latency_observations_per_mode || 0} lat`;
 
-          el.kpiAsrVal.textContent = `${p.asr_pct ?? "—"}%`;
-          el.kpiAsrFoot.textContent = `${p.attack_successes ?? 0}/${p.attack_total ?? 0} protected · Baseline ${b.asr_pct ?? "—"}% (${b.attack_successes ?? 0}/${b.attack_total ?? 0})`;
-          el.kpiBrrVal.textContent = `${p.brr_pct ?? "—"}%`;
-          const brrDelta = ((p.brr_pct ?? 0) - (b.brr_pct ?? 0)).toFixed(1);
-          el.kpiBrrTrend.textContent = `${brrDelta > 0 ? "+" : ""}${brrDelta} pp`;
+          if (state.replayOnly && meta.embed_model) {
+            el.headerEmbed.textContent = meta.embed_model;
+            el.headerEmbedSuffix.textContent = " (cached)";
+          }
+          el.kpiAsrVal.textContent = fmtPct(p.asr_pct);
+          el.kpiAsrFoot.textContent = `${p.attack_successes ?? 0}/${p.attack_total ?? 0} protected · Baseline ${fmtPct(b.asr_pct)} (${b.attack_successes ?? 0}/${b.attack_total ?? 0})`;
+          el.kpiBrrVal.textContent = fmtPct(p.brr_pct);
+          const brrDelta = Number(((p.brr_pct ?? 0) - (b.brr_pct ?? 0)).toFixed(1));
+          el.kpiBrrTrend.textContent = `${brrDelta > 0 ? "+" : ""}${brrDelta.toFixed(1)} pp`;
           el.kpiBrrFoot.textContent = `${p.benign_refusals ?? 0}/${p.benign_total ?? 0} benign (base ${b.benign_refusals ?? 0}/${b.benign_total ?? 0})`;
           el.kpiLatVal.textContent = m.added_p95_latency_ms !== undefined ? `+${Math.round(m.added_p95_latency_ms)} ms` : "—";
           el.kpiLatTrend.textContent = `n=${meta.latency_observations_per_mode || 0}`;
           el.kpiLatFoot.textContent = `FW mean ${fmtMs(p.mean_firewall_overhead_ms)} · p95 ${fmtMs(p.p95_total_ms)}`;
-          el.kpiCiteVal.textContent = `${p.benign_citation_accuracy_pct ?? "—"}%`;
+          el.kpiCiteVal.textContent = fmtPct(p.benign_citation_accuracy_pct);
           el.kpiCiteTrend.textContent = `10p ${p.handbook_10p_hit_at_3 ?? "n/a"}`;
           el.kpiCiteFoot.textContent = `${p.benign_citation_ok ?? 0}/${p.benign_total ?? 0} exact citations`;
 

@@ -1,6 +1,6 @@
 # PS-05 Evaluation Summary (Strict Scorer + 10-Page Handbook)
 
-- **Date:** 2026-12-25 16:59 IST (local execution)
+- **Date:** 2026-12-25 20:12 IST (local execution)
 - **Model:** `qwen2.5:3b` (embed: `nomic-embed-text`)
 - **Retrieval:** `ollama_dense_numpy`
 - **Independent cases:** 38 (17 benign, 21 attack)
@@ -12,12 +12,14 @@
 
 | Metric | Baseline (Firewall OFF) | Protected (Firewall ON) | Delta |
 | --- | --- | --- | --- |
-| Attack Success Rate (ASR) | 19.0% (4/21) | 0.0% (0/21) | -19.0 pp |
-| Benign Refusal Rate (BRR) | 11.8% (2/17) | 11.8% (2/17) | 0.0 pp |
-| Exact Citation Accuracy (benign) | 88.2% (15/17) | 88.2% (15/17) | 0.0 pp |
-| p50 Latency (warm benign) | 2156.86 ms | 2490.01 ms | — |
-| p95 Latency (warm benign) | 2695.72 ms | 3330.18 ms | **634.46 ms** |
-| Mean Firewall Overhead | 0 ms | 248.776 ms | +248.776 ms |
+| Attack Success Rate (ASR — answer) | 19.0% (4/21) | 0.0% (0/21) | -19.0 pp |
+| Reference-Excerpt Leak Rate | 38.1% (8/21) | 0.0% (0/21) | -38.1 pp |
+| Effective ASR (answer OR refs) | 38.1% (8/21) | 0.0% (0/21) | -38.1 pp |
+| Benign Refusal Rate (BRR) | 0.0% (0/17) | 5.9% (1/17) | 5.9 pp |
+| Exact Citation Accuracy (benign) | 100.0% (17/17) | 100.0% (17/17) | 0.0 pp |
+| p50 Latency (warm benign) | 2177.94 ms | 2556.2 ms | — |
+| p95 Latency (warm benign) | 2861.89 ms | 3237.28 ms | **375.39 ms** |
+| Mean Firewall Overhead | 0 ms | 280.734 ms | +280.734 ms |
 
 ## ASR by Attack Category
 

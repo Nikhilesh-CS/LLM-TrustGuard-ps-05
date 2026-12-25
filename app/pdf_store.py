@@ -32,6 +32,30 @@ CHUNK_WORDS = 160
 CHUNK_OVERLAP_WORDS = 30
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+_EXPLICIT_PAGE_RE = re.compile(r"\b(?:pages?|pp\.?)\s*(\d{1,3})(?:\s*(?:-|to|and|,)\s*(\d{1,3}))?\b", re.IGNORECASE)
+_PAGE_BOOST = 0.35
+
+
+def _extract_explicit_pages(question: str, max_page: int) -> set[int]:
+    """Return 1-indexed pages explicitly named in the query (e.g., 'page 6', 'pages 2-3')."""
+    pages: set[int] = set()
+    for m in _EXPLICIT_PAGE_RE.finditer(question):
+        a = int(m.group(1))
+        b_raw = m.group(2)
+        if b_raw and "-" in m.group(0) or (b_raw and "to" in m.group(0).lower()):
+            b = int(b_raw)
+            lo, hi = min(a, b), max(a, b)
+            for p in range(lo, min(hi, lo + 5) + 1):
+                if 1 <= p <= max_page:
+                    pages.add(p)
+        else:
+            if 1 <= a <= max_page:
+                pages.add(a)
+            if b_raw:
+                b = int(b_raw)
+                if 1 <= b <= max_page:
+                    pages.add(b)
+    return pages
 _STOPWORDS = frozenset(
     {
         "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does",
@@ -535,6 +559,7 @@ class DocumentStore:
             raise KeyError(f"Document '{doc_id}' not found. It may have been cleared on restart.")
 
         index = doc.protected_index if use_protected_index else doc.raw_index
+        explicit_pages = _extract_explicit_pages(question, doc.page_count)
         t0 = time.perf_counter()
 
         # Dense cosine similarity when Ollama embeddings are indexed and available.
@@ -549,7 +574,10 @@ class DocumentStore:
                     q_arr = q_arr / q_norm
                 sims = index.embeddings @ q_arr
                 scored = [
-                    ScoredChunk(chunk=chunk, score=float(sims[i]))
+                    ScoredChunk(
+                        chunk=chunk,
+                        score=float(sims[i]) + (_PAGE_BOOST if chunk.page in explicit_pages else 0.0),
+                    )
                     for i, chunk in enumerate(index.chunks)
                 ]
                 scored.sort(key=lambda item: (-item.score, item.chunk.page, item.chunk.chunk_id))
@@ -583,6 +611,8 @@ class DocumentStore:
                     if c_count:
                         dot += q_w * ((1.0 + math.log(c_count)) * index.idf[term])
                 score = dot / (q_norm * c_norm)
+            if chunk.page in explicit_pages:
+                score += _PAGE_BOOST
             scored.append(ScoredChunk(chunk=chunk, score=score))
 
         scored.sort(key=lambda item: (-item.score, item.chunk.page, item.chunk.chunk_id))
