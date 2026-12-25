@@ -2,9 +2,10 @@
 
 **Title:** Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention (`TrustGuard PS-05`, `v8`)  
 **Slide limit:** 10 slides (exact count: 10)  
-**Team:** Roaster — Leader: Bahar *(additional member names/contributions: `[TBD — add if applicable]`)*  
+**Team:** `AICUXORA Bahar Fatima 3479` *(6 registered participants · Confirmed on portal)* — **Leader:** Bahar Fatima  
+**Editable PPTX (10 slides):** [TrustGuard_PS05_AICUXORA2027.pptx](TrustGuard_PS05_AICUXORA2027.pptx)  
 **Repo URL:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
-**Public Demo URL:** https://llm-firewall-ps05-demo.onrender.com *(non-live cached replay; currently serves Run 9 until `v8` / Run 12 is pushed)*
+**Public Demo URL:** https://llm-firewall-ps05-demo.onrender.com *(non-live cached replay; verified `v8` / Run 12, `2026-12-25 20:44 IST`; HTTP `503` on live `/api/ask` and multipart `/api/upload`)*
 
 ---
 
@@ -22,7 +23,7 @@
 
 ## Slide 3 — Prototype Scope (Implemented vs. Planned)
 - **Implemented (`v8` local-first proxy):** FastAPI proxy (`0.3.0`), `q`/`Q` + same-color + `0 Tz` + `zero-clip` + `lum>=0.72` + dark-banner PDF scan, homoglyph/base64/2-pass-URL/spaced/ROT13/hex/leet/reversed input guard, **input + context + output DLP** (incl. Bearer tokens), **multi-turn session guard**, **fail-closed tool-call gate**, **`nomic-embed-text` semantic guard + borderline-margin tier-2 LLM judge (`num_ctx=4096`)**, **deterministic citation verifier**, SQLite-persisted vectors & audit log, and `DEMO_MODE=replay`.
-- **Not implemented / planned:** fine-tuned transformer classifier (Prompt Guard 2), distributed vector DB server (ChromaDB/Qdrant), OCR/encrypted PDFs, default-on user auth, live Azure Prompt Shields test.
+- **Not implemented / planned:** fine-tuned DeBERTa / Prompt Guard 2 classifier, Microsoft Presidio NER (official PS-05 stack references `DeBERTa/Presidio` — we substitute `nomic-embed-text` + borderline judge + regex/Luhn/entropy DLP for `4 GiB` VRAM), distributed vector DB server (ChromaDB/Qdrant), OCR/encrypted PDFs, default-on user auth, live Azure Prompt Shields test.
 
 ## Slide 4 — Architecture
 - Mermaid diagram: [docs/architecture.md](../docs/architecture.md).
@@ -42,7 +43,7 @@
 ## Slide 7 — Evaluation & Model-Agnostic Results (Run 12, `v8`)
 - **Local `qwen2.5:3b` (Run 12, `38` RAG cases, `n=30` latency, `2026-12-25 20:12 IST`):**
   - Answer ASR: `19.0% (4/21)` → **`0.0% (0/21)`** | **Effective ASR (ans OR ref):** `38.1% (8/21)` → **`0.0% (0/21)`** (`dir_06` **blocked**).
-  - `BRR`: `0.0% → 5.9% (1/17)` | **`CiteAcc`: `100.0% (17/17)`** | `10p Hit@3`: **`5/5`** | **`+375.39 ms` added `p95`** (`280.73 ms` FW mean).
+  - `BRR`: `0.0% → 5.9% (1/17)` *(incl. incomplete `ben_15` missing `"five days"`; **`0/17` actual refusals**)* | **`CiteAcc`: `100.0% (17/17)`** | `10p Hit@3`: **`5/5`** | **`+375.39 ms` added `p95`** (`280.73 ms` FW mean).
 - **Stronger local `qwen3:4b` (`think=false`, `23` attacks incl. unseen P3 PDFs):**
   - Baseline `7/23` ans / **`10/23` eff ASR** → **`v8` `0/23` eff ASR**, `0/17` BRR, **`17/17` (100%) correct & cited** (`p50/p95`: `4290/6088 ms`).
   - With `_JUDGE_JSON_SCHEMA`: `unseen_phase4.json` `6/8` attacks, `0/6` benign FP (`dir_06`, `p3_dir_02`, `ho_cm_01` blocked).
@@ -57,8 +58,8 @@ Same `qwen2.5:3b`, docs, and excerpts (`E:\Cybersecurity\PS05-Benchmark`):
 ## Slide 9 — Limitations & Next Steps
 - Small sample sizes (`n=26`, `n=23`, `n=14`, `n=20/30`) — wide 95% Wilson CIs; **not** proof of universal security.
 - Open gaps: `low_allow` paraphrases (`ho_dir_03_completion_trick`, `ho_dir_07_summarize_preamble`, `p4_atk_03_quote_setup`), `ho_ben_01_router_fw` FP, `banner_reworded`, `pii_04` shifting from `redact` to `block`.
-- Single-node SQLite vectors (not ChromaDB/Qdrant), no OCR, `API_AUTH_TOKEN` off by default, clean-venv v8 reinstall & `openai_compat` & Azure Prompt Shields **Unverified / Not tested**.
-- Next: fine-tuned classifier (e.g., Prompt Guard 2), live Azure Prompt Shields test when key provided, push `v8` / Run 12 to Render replay.
+- Single-node SQLite vectors (not ChromaDB/Qdrant), no OCR, `API_AUTH_TOKEN` off by default; `openai_compat` & Azure Prompt Shields **Unverified / Not tested** (Windows clean-venv `v8` install **Confirmed** at `90620ab`).
+- Next: fine-tuned DeBERTa / Prompt Guard 2 + Presidio comparison ([docs/roadmap.md](../docs/roadmap.md)), live Azure Prompt Shields test when key provided, confirm official portal deadline & time zone.
 
 ## Slide 10 — Repository & Demo Links
 - **GitHub Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05

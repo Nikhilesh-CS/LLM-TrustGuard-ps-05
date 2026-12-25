@@ -1,6 +1,9 @@
 # Architecture (Matches Actual v8 Implementation)
 
-This diagram reflects only the components implemented in `E:\Cybersecurity PS-05`.
+This diagram reflects only the components implemented in `E:\Cybersecurity PS-05`.  
+**Standalone visual export (300 DPI PNG):** [architecture.png](architecture.png)
+
+![TrustGuard PS-05 v8 System Architecture](architecture.png)
 
 ```mermaid
 flowchart TB
