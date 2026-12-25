@@ -1,0 +1,16 @@
+# Render Free Web Service blueprint (Option H1: honest cached replay by default).
+# Does NOT deploy automatically — connect your public GitHub repo only after approval.
+services:
+  - type: web
+    name: llm-firewall-ps05-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DEMO_MODE
+        value: replay
+      - key: ALLOW_BYPASS_MODE
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.12.10"

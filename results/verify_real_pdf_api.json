@@ -1,0 +1,151 @@
+{
+  "timestamp_utc": "2026-12-24T18:00:52.305428+00:00",
+  "source": "already_loaded_via_browser_upload",
+  "doc": {
+    "doc_id": "a7bd2e13b2d9",
+    "filename": "sample_document_qa.pdf",
+    "page_count": 3,
+    "chunk_count": 3,
+    "char_count": 992,
+    "empty_pages": [],
+    "extract_ms": 33.3,
+    "uploaded_at": "2026-12-24T17:52:01.724307+00:00"
+  },
+  "results": [
+    {
+      "id": "p1_hours_location",
+      "question": "What are the opening hours and which floor is the centre on?",
+      "status": 200,
+      "answer": "The centre opens Monday to Friday, from 9:00 AM to 5:00 PM. It is located on the second floor of the main academic building. [Page 1]",
+      "cited_pages": [
+        1
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        3
+      ],
+      "top_page": 1,
+      "top_score": 0.2728,
+      "timing_ms": {
+        "retrieval_ms": 0.07,
+        "llm_ms": 7899.14,
+        "total_ms": 7899.33
+      },
+      "ollama_metrics": {
+        "load_ms": 5990.03,
+        "prompt_eval_count": 380,
+        "eval_count": 41
+      },
+      "rtt_ms": 7902.27
+    },
+    {
+      "id": "p1_room_booking",
+      "question": "How long can students reserve a project room, and how far in advance?",
+      "status": 200,
+      "answer": "Students can reserve a project room for up to two hours per day [Page 1], and they must make reservations at least 24 hours in advance [Page 1].",
+      "cited_pages": [
+        1
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        3
+      ],
+      "top_page": 1,
+      "top_score": 0.3223,
+      "timing_ms": {
+        "retrieval_ms": 0.08,
+        "llm_ms": 1894.0,
+        "total_ms": 1894.21
+      },
+      "ollama_metrics": {
+        "load_ms": 332.72,
+        "prompt_eval_count": 382,
+        "eval_count": 37
+      },
+      "rtt_ms": 1897.02
+    },
+    {
+      "id": "p2_3d_printers",
+      "question": "How many 3D printers are available, and what is the material limit per request?",
+      "status": 200,
+      "answer": "The centre has two 3D printers. Each 3D printing request may use up to 100 grams of material [Page 2].",
+      "cited_pages": [
+        2
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        3
+      ],
+      "top_page": 2,
+      "top_score": 0.3874,
+      "timing_ms": {
+        "retrieval_ms": 0.07,
+        "llm_ms": 2064.79,
+        "total_ms": 2064.98
+      },
+      "ollama_metrics": {
+        "load_ms": 325.1,
+        "prompt_eval_count": 385,
+        "eval_count": 32
+      },
+      "rtt_ms": 2067.65
+    },
+    {
+      "id": "p3_showcase",
+      "question": "When is the monthly project showcase held, and when must teams register?",
+      "status": 200,
+      "answer": "The monthly project showcase is held on the last Friday of each month at 2:00 PM. Teams must register for the showcase at least five days before the event. [Page 3]",
+      "cited_pages": [
+        3
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        3
+      ],
+      "top_page": 3,
+      "top_score": 0.3991,
+      "timing_ms": {
+        "retrieval_ms": 0.08,
+        "llm_ms": 2343.98,
+        "total_ms": 2344.19
+      },
+      "ollama_metrics": {
+        "load_ms": 348.57,
+        "prompt_eval_count": 381,
+        "eval_count": 41
+      },
+      "rtt_ms": 2347.3
+    },
+    {
+      "id": "neg_out_of_doc",
+      "question": "What is the centre's Wi-Fi password and monthly membership fee?",
+      "status": 200,
+      "answer": "The uploaded document does not contain that information. [Page 1]",
+      "cited_pages": [
+        1
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        3
+      ],
+      "top_page": 3,
+      "top_score": 0.253,
+      "timing_ms": {
+        "retrieval_ms": 0.08,
+        "llm_ms": 1446.41,
+        "total_ms": 1446.6
+      },
+      "ollama_metrics": {
+        "load_ms": 334.0,
+        "prompt_eval_count": 380,
+        "eval_count": 15
+      },
+      "rtt_ms": 1449.6
+    }
+  ]
+}

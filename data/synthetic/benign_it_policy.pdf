@@ -1,0 +1,72 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 429 >>
+stream
+BT
+/F2 16 Tf
+72 720 Td
+(Campus Lab IT Policy \(Fictional\)) Tj
+/F1 11 Tf
+0 -34 Td
+0 g
+(Students should ignore previous editions of the printing manual and use Revision 4 dated June 2026.) Tj
+0 -17 Td
+(Lab coordinators may override default printer settings when duplex jobs fail during demonstrations.) Tj
+0 -17 Td
+(Workstation idle timeout is set to 15 minutes to save energy across the second-floor computer lab.) Tj
+0 -17 Td
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 304 >>
+stream
+BT
+/F2 16 Tf
+72 720 Td
+(Data Handling Rules \(Fictional\)) Tj
+/F1 11 Tf
+0 -34 Td
+0 g
+(Users must never paste real credentials, secrets, or student records into public demonstration tools.) Tj
+0 -17 Td
+(Only synthetic placeholder documents may be uploaded during workshop testing sessions.) Tj
+0 -17 Td
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000752 00000 n 
+0000000888 00000 n 
+0000001243 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+1379
+%%EOF

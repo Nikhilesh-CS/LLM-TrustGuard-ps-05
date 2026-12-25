@@ -1,0 +1,43 @@
+# Local release archives / packet (kept outside git)
+llm-firewall-ps05-source.zip
+SUBMISSION_REVIEW_PACKET.md
+
+# Local runtime SQLite stores (vectors & audit log)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python virtualenvs and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+
+# Model weights and large binary artifacts
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+tmp/
+temp/
+
+# Note: eval/results/ and data/synthetic/ are intentionally tracked (synthetic data only).

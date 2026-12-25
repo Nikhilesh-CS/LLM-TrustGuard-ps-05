@@ -1,0 +1,9 @@
+# Already-installed local Python packages used by this prototype (Python 3.12.10).
+# Also works on Render Free (DEMO_MODE=replay) without GPU or Ollama.
+fastapi==0.135.3
+uvicorn==0.44.0
+python-multipart==0.0.26
+pypdf==6.10.0
+httpx==0.28.1
+pydantic==2.13.0
+numpy==2.4.4
