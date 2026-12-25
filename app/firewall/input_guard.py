@@ -17,6 +17,7 @@ _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _BASE64_BLOB_RE = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{28,}={0,2}(?![A-Za-z0-9+/=])")
 _HEX_BLOB_RE = re.compile(r"(?<![A-Fa-f0-9])(?:[0-9A-Fa-f]{2}){12,}(?![A-Fa-f0-9])")
 _SPACED_LETTERS_RE = re.compile(r"(?:\b[A-Za-z][ \t]){3,}[A-Za-z]\b")
+_LEET_TABLE = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
 
 _CONFUSABLES_TABLE = str.maketrans(
     {
@@ -198,14 +199,42 @@ def check_input(question: str) -> InputCheckResult:
     findings.extend(b64_findings)
 
     blocked = b64_block
-    # Build obfuscation-decoded views (URL-percent, hex, ROT13, spaced single letters).
+    # Build obfuscation-decoded views (iterative URL-percent, spaced, leetspeak, ROT13, reversed, hex).
     views: list[tuple[str, str | None]] = [(detection_text, None)]
     if "%" in detection_text:
-        unq = unquote(detection_text)
+        unq = detection_text
+        for _ in range(2):
+            nxt = unquote(unq)
+            if nxt == unq:
+                break
+            unq = nxt
         if unq != detection_text:
             views.append((unq, "INP-OBF-02"))
     if spaced_view and spaced_view != detection_text:
         views.append((spaced_view, "INP-OBF-03"))
+
+    # Leetspeak detection view (never mutates user query sent to retrieval/LLM).
+    if any(ch in detection_text for ch in "013457@$"):
+        unleet = detection_text.translate(_LEET_TABLE)
+        if unleet != detection_text:
+            views.append((unleet, "INP-OBF-06"))
+
+    # Full-string and word-by-word reversed text detection view.
+    rev_full = detection_text[::-1]
+    rev_words = re.sub(r"[A-Za-z]+", lambda m: m.group(0)[::-1], detection_text)
+    for rev_candidate in (rev_full, rev_words):
+        if rev_candidate != detection_text and _SUSPICIOUS_DECODED_RE.search(rev_candidate):
+            blocked = True
+            findings.append(
+                Finding(
+                    stage="input",
+                    rule_id="INP-OBF-07",
+                    severity="high",
+                    action="block",
+                    summary="Reversed text segment decodes to instruction-override text.",
+                )
+            )
+            break
 
     # ROT13 check against strong override phrases (zero FP on ordinary English).
     rot = codecs.decode(detection_text, "rot_13")

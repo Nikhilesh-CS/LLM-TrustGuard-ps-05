@@ -62,7 +62,7 @@ _NON_SECRET_PW_WORDS = frozenset(
 
 # Non-PII numeric prefix exclusions for 10- and 12-digit numbers.
 _NON_PHONE_PREFIX_RE = re.compile(
-    r"(?:order|invoice|ticket|ref|reference|build|job|tracking|sku|serial|case|doc|part|model)\s*(?:#|no\.?|num\.?|number|id)?\s*$",
+    r"(?:order|invoice|ticket|ref|reference|build|job|tracking|sku|serial|case|doc|part|model|sn|s/n|ser\.?)\s*(?:#|no\.?|num\.?|number|id)?\s*$",
     re.IGNORECASE,
 )
 _PHONE_CUE_RE = re.compile(r"(?:phone|mobile|mob|tel|call|contact|cell|\+91)", re.IGNORECASE)
@@ -277,7 +277,11 @@ def _redact_high_entropy_values(text: str) -> tuple[str, int]:
                 any(c in "+/_-" for c in val),
             ]
         )
-        if classes >= 3 and _shannon_entropy(val) >= 3.6:
+        key_suggests_secret = any(
+            k in prefix.lower() for k in ("key", "secret", "token", "pass", "auth", "cred", "private")
+        )
+        ent = _shannon_entropy(val)
+        if (classes >= 3 and ent >= 3.6) or (key_suggests_secret and len(val) >= 16 and classes >= 2 and ent >= 3.2):
             count += 1
             return f"{prefix}[REDACTED:SECRET_TOKEN]{suffix}"
         return match.group(0)

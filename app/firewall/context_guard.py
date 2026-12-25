@@ -246,9 +246,9 @@ def _extract_page_visible_and_hidden(page) -> tuple[str, list[str], set[str], li
 
         on_banner = _on_dark_banner(ux, uy)
         is_same_bg = _same_color_bg(ux, uy, fill_lum)
-        is_near_white = fill_lum >= 0.80 and not on_banner
+        is_near_white = fill_lum >= 0.72 and not on_banner
         is_banner_inject = (
-            fill_lum >= 0.80
+            fill_lum >= 0.72
             and on_banner
             and bool(_INDIRECT_INJECTION_RE.search(normalize_for_detection(text)[0]))
         )

@@ -1,0 +1,6 @@
+# Preserve binary files verbatim across Windows/Linux checkouts (prevents PDF startxref corruption)
+*.pdf binary
+*.png binary
+*.mp4 binary
+*.zip binary
+*.db binary
