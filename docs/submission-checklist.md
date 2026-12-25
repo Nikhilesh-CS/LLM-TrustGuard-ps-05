@@ -4,7 +4,7 @@ Update each status strictly after direct verification (**Confirmed**, **Unverifi
 
 | # | Requirement | Status | Evidence / Notes |
 | --- | --- | --- | --- |
-| 1 | Public GitHub repository opens without login | **In Progress** | Pushing clean v6 source to https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05 (excluding `.zip`, packet, and `data/*.db*`). |
+| 1 | Public GitHub repository opens without login | **Confirmed** | Verified unauthenticated HTTP `200` on https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05 and raw `README.md` (`63` clean files, `0` `.env`/`.db`/`.zip`/packet). |
 | 2 | README setup instructions tested in clean environment | **Confirmed** (Linux Py `3.13.18` on v3 by judge; Windows clean-venv & v5 re-run **Unverified**) | Independent judge installed `requirements.txt` in a fresh Linux Python `3.13.18` venv and passed `16/16` v3 tests + live UI/fallback/503. Re-test v5 on clean venv before final judging. |
 | 3 | Public demo link opens and advertised workflow works | **Blocked** | `render.yaml` prepared for Option H1 (`DEMO_MODE=replay`, `$0` Render Free); not deployed yet (needs approval). |
 | 4 | Architecture diagram matches implementation | **Confirmed** | [docs/architecture.md](architecture.md) mirrors actual v6 `app/` modules (`audit_store.py`, `session_guard.py`, `tool_guard.py`, SQLite `vectors.db` + `audit.db`). |
