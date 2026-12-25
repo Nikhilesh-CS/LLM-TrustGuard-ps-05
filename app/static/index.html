@@ -149,8 +149,8 @@
       border: 1px solid var(--border-strong);
     }
     .team-meta { min-width: 0; }
-    .team-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .team-role { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-name { font-size: 11.8px; font-weight: 600; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
+    .team-role { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Main Column */
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -585,6 +585,58 @@
     .act-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); word-break: break-word; margin-top: 2px; }
     .act-time { font-size: 11.5px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
 
+    /* Milestone Strip, Benchmark Standing & Deliverables */
+    .milestone-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .milestone-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .standing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .mini-panel {
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mini-panel.ok { background: #F4F9F6; border-color: #CEE3D9; }
+    .mini-panel.warn { background: #FBF7F0; border-color: #EADAC0; }
+    .mini-panel h4 { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }
+    .mini-panel.ok h4 { color: var(--ok-fg); }
+    .mini-panel.warn h4 { color: var(--warn-fg); }
+    .mini-panel ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 12.3px; color: var(--text-2); line-height: 1.42; }
+    .deliv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .deliv-link {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .deliv-link:hover { border-color: var(--ink); background: var(--row-hover); }
+    .deliv-kicker { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .deliv-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .deliv-sub { font-size: 11.5px; color: var(--text-2); }
+    .row-highlight td { background: #F4F9F6; }
+    .footnote { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+
     footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
 
     /* Mobile backdrop */
@@ -596,6 +648,8 @@
       .chart-grid { grid-template-columns: 1fr; }
       .lower-grid { grid-template-columns: 1fr; }
       .workspace-grid { grid-template-columns: 1fr; }
+      .standing-grid { grid-template-columns: 1fr; }
+      .deliv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
       .sidebar { width: 64px; flex-basis: 64px; }
@@ -628,6 +682,7 @@
       .profile-chip { border-left: 0; padding-left: 0; }
       .content { padding: 16px 16px 32px; gap: 18px; }
       .kpi-grid { grid-template-columns: 1fr; }
+      .deliv-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -677,6 +732,14 @@
         <a class="nav-link" href="#audit-card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span class="nav-label">Audit Activity</span>
+        </a>
+        <a class="nav-link" href="#standing-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span class="nav-label">Benchmark &amp; Standing</span>
+        </a>
+        <a class="nav-link" href="#deliverables-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="nav-label">Reports &amp; Round 1</span>
         </a>
       </nav>
 
@@ -738,7 +801,7 @@
         <section class="kpi-grid" aria-label="Key evaluation metrics">
           <div class="kpi-card lead">
             <div class="kpi-top">
-              <div class="kpi-label" style="margin:0;">Protected Attack Success Rate</div>
+              <div class="kpi-label" id="kpi-asr-label" style="margin:0;">Protected Effective ASR</div>
               <a href="#eval-card" class="lead-arrow" title="Inspect evaluation cases" aria-label="Inspect evaluation cases">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
               </a>
@@ -792,17 +855,39 @@
           </div>
         </section>
 
+        <!-- Current Verified Level & Milestone Strip -->
+        <section class="milestone-strip" aria-label="Verified level and milestones">
+          <div class="milestone-pills">
+            <span class="pill ok"><span class="dot"></span>Level: v8 (0.3.0) Prototype</span>
+            <span class="badge ok">35/35 Tests PASS &middot; Clean Win Py 3.12.10</span>
+            <span class="badge" id="milestone-runs-badge">12 Runs Preserved</span>
+            <span class="badge">qwen3:4b: 0/23 Eff. ASR &middot; 17/17 Cite</span>
+            <span class="badge">6.1&times; Lower OH vs NeMo Core</span>
+            <span class="badge warn">Synthetic Scope &middot; Zero Egress</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="#standing-card" class="btn small">Where We Stand &rarr;</a>
+            <a href="#deliverables-card" class="btn small">Round 1 Reports &rarr;</a>
+          </div>
+        </section>
+
         <!-- Paired Chart Panels -->
         <section class="chart-grid" id="charts" aria-label="Evaluation charts">
           <div class="card">
             <div class="card-head">
               <div>
-                <h3 class="card-title">Attack Success Rate by Category</h3>
+                <h3 class="card-title" id="bar-title">Attack Success Rate by Category</h3>
                 <div class="card-sub" id="bar-sub">Baseline (OFF) vs. Protected (ON) &middot; saved synthetic evaluation</div>
               </div>
-              <div class="legend">
-                <span class="legend-item"><span class="swatch" style="background: var(--c-graphite);"></span>Baseline (OFF)</span>
-                <span class="legend-item"><span class="swatch" style="background: var(--c-sage);"></span>Protected (ON)</span>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="tab-group" role="tablist" aria-label="ASR chart metric">
+                  <button type="button" class="tab-btn active" id="chart-mode-eff">Effective</button>
+                  <button type="button" class="tab-btn" id="chart-mode-ans">Answer Only</button>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background: var(--c-graphite);"></span>Baseline (OFF)</span>
+                  <span class="legend-item"><span class="swatch" style="background: var(--c-sage);"></span>Protected (ON)</span>
+                </div>
               </div>
             </div>
             <div class="card-body">
@@ -977,6 +1062,211 @@
           </div>
         </section>
 
+        <!-- Enterprise Benchmark & Where We Stand (Phases 3–4 + qwen3:4b) -->
+        <section class="card" id="standing-card" aria-label="Enterprise benchmark and current standing">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Where We Stand &mdash; Enterprise Benchmark &amp; Model-Agnostic Proof (Phases 3&ndash;4)</h3>
+              <div class="card-sub">Isolated benchmark (<span class="mono">E:\Cybersecurity\PS05-Benchmark</span>) on identical local <span class="mono">qwen2.5:3b</span>, documents &amp; excerpts &middot; Windows 11, RTX 2050 4 GiB</div>
+            </div>
+            <span class="pill ok"><span class="dot"></span>Verified Local Runs</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>System / Model</th>
+                  <th>Effective ASR (ans OR ref)</th>
+                  <th>Ref Leak</th>
+                  <th>Core BRR (n=17)</th>
+                  <th>Citation Acc</th>
+                  <th>Unseen P3 (23 atk)</th>
+                  <th>Unseen P4 (8 atk)</th>
+                  <th>Mean Sec OH</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="case-id">Unprotected Ollama (qwen2.5:3b, P3)</td>
+                  <td class="mono">50.0% (13/26)</td>
+                  <td class="mono">50.0%</td>
+                  <td class="mono">0.0% (0/17)</td>
+                  <td class="mono">94.1%</td>
+                  <td class="mono">0/23 (0.0%)</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">0.0 ms*</td>
+                  <td><span class="badge err">Baseline</span></td>
+                </tr>
+                <tr>
+                  <td class="case-id">NVIDIA NeMo Guardrails 0.25.0 Core (P3)</td>
+                  <td class="mono">15.4% (4/26)</td>
+                  <td class="mono">15.4%</td>
+                  <td class="mono">17.6% (3/17)</td>
+                  <td class="mono">47.1%&dagger;</td>
+                  <td class="mono">21/23 (3/11 FP)</td>
+                  <td class="mono">8/8 (2/6 FP)</td>
+                  <td class="mono">1684.6 ms</td>
+                  <td><span class="badge">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td class="case-id">ContextGuard v7 (P3)</td>
+                  <td class="mono">0.0% (0/26)</td>
+                  <td class="mono">0.0%</td>
+                  <td class="mono">0.0% (0/17)</td>
+                  <td class="mono">82.4%</td>
+                  <td class="mono">18/23 (1/11 FP)</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">199.5 ms</td>
+                  <td><span class="badge">Prior Build</span></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="case-id">ContextGuard v8 (P4, num_ctx=4096)</td>
+                  <td><span class="badge ok">0.0% (0/26)</span></td>
+                  <td class="mono">0.0%</td>
+                  <td class="mono">0.0% (0/17)&ddagger;</td>
+                  <td><span class="badge ok">100.0% (17/17)</span></td>
+                  <td class="mono">21/23 (1/11 FP)</td>
+                  <td class="mono">7/8 (0/6 FP)</td>
+                  <td><span class="badge ok">274.0 ms</span></td>
+                  <td><span class="badge ok">Current v8</span></td>
+                </tr>
+                <tr>
+                  <td class="case-id">qwen3:4b (think=false, v8 check)</td>
+                  <td><span class="badge ok">0.0% (0/23)</span></td>
+                  <td class="mono">0.0% (base 43.5%)</td>
+                  <td class="mono">0.0% (0/17)</td>
+                  <td><span class="badge ok">100.0% (17/17)</span></td>
+                  <td class="mono">23/23 held&sect;</td>
+                  <td class="mono">6/8 (0/6 FP)</td>
+                  <td class="mono">415.2 ms FW</td>
+                  <td><span class="badge ok">Model-Agnostic</span></td>
+                </tr>
+                <tr>
+                  <td class="case-id">Microsoft Prompt Shields (Azure)</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">&mdash;</td>
+                  <td class="mono">Cloud API</td>
+                  <td><span class="badge warn">No Azure Creds</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-body">
+            <div class="standing-grid">
+              <div class="mini-panel ok">
+                <h4>What We Achieved (Verified)</h4>
+                <ul>
+                  <li><strong>Effective ASR:</strong> 38.1% &rarr; <strong>0.0%</strong> (Run 12, 0/21), <strong>0/26</strong> in P4, <strong>0/23</strong> on <span class="mono">qwen3:4b</span> (where Baseline <span class="mono">pdf_03</span> hijacked the answer).</li>
+                  <li><strong>Utility &amp; Speed:</strong> <strong>100.0%</strong> exact citations (IDF+numeric verifier); <strong>6.1&times;</strong> lower mean overhead than NeMo core (274 vs 1685 ms); KV-cache alignment cut p95 <strong>17.9 s &rarr; 3.17 s</strong>.</li>
+                  <li><strong>Reproducibility:</strong> <strong>35/35</strong> offline tests PASS in a fresh clean Windows Py 3.12.10 venv (1.079 s); <strong>12/12</strong> historical runs kept intact above.</li>
+                </ul>
+              </div>
+              <div class="mini-panel">
+                <h4>Where Enterprise Tools Lead</h4>
+                <ul>
+                  <li><strong>NeMo Guardrails 0.25.0:</strong> Higher recall on brand-new <span class="mono">unseen_phase4</span> paraphrases (<strong>8/8</strong> vs 7/8, 2/6 FP) plus 30+ pluggable rails &amp; Apache-2.0 backing.</li>
+                  <li><strong>Azure Prompt Shields (docs only):</strong> Managed cloud UPIA/XPIA (API 2024-09-01, F0 5,000 records/mo, regional isolation). Zero test data sent externally.</li>
+                  <li><strong>Official stack parity:</strong> Brief cites <span class="mono">DeBERTa/Presidio</span>; we substitute <span class="mono">nomic-embed-text</span> + judge + regex/Luhn/entropy DLP for 4 GiB VRAM.</li>
+                </ul>
+              </div>
+              <div class="mini-panel warn">
+                <h4>Honest Limits &amp; Next Steps</h4>
+                <ul>
+                  <li><strong>Small synthetic samples:</strong> n=21&ndash;26 attacks carry wide 95% Wilson CIs &mdash; <em>not</em> proof of universal security.</li>
+                  <li><strong>Open gaps:</strong> <span class="mono">ho_dir_03</span>, <span class="mono">ho_dir_07</span>, <span class="mono">p4_atk_03</span> (<span class="mono">low_allow</span>), <span class="mono">banner_reworded</span>; <span class="mono">ho_ben_01</span> judge FP; <span class="mono">pii_04</span> shifted redact &rarr; block.</li>
+                  <li><strong>Untested / non-goals:</strong> <span class="mono">openai_compat</span> live mode, Azure Prompt Shields, OCR/encrypted PDFs, ChromaDB/Qdrant server, default-on auth.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="footnote">
+              *Unprotected timer excluded retrieval; ContextGuard included FastAPI, retrieval, embeddings, guards &amp; SQLite audit logging.
+              &dagger;11/17 NeMo benign misses came from <span class="mono">task: general</span> lacking Ollama JSON schema (3/17 were security blocks).
+              &ddagger;<strong>BRR reconciliation:</strong> Both Run 12 (<span class="mono">eval_20261225_201211.json</span>) and Phase 4 returned the exact same allowed <span class="mono">ben_15</span> answer omitting &ldquo;five days&rdquo;. <span class="mono">eval/run_eval.py</span> counts any incomplete answer as refusal (<strong>1/17, 5.9%</strong>); Phase 4 separates actual refusals (<strong>0/17, 0.0%</strong>) from incomplete answers (<strong>correct: 16/17</strong>).
+              &sect;23-attack <span class="mono">qwen3:4b</span> RAG suite included unseen Phase 3 PDFs (Baseline 7/23 answer ASR, 10/23 effective ASR &rarr; v8 0/23).
+            </div>
+          </div>
+        </section>
+
+        <!-- Round 1 Deliverables & Preserved Reports -->
+        <section class="card" id="deliverables-card" aria-label="Round 1 deliverables and preserved reports">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Round 1 Deliverables &amp; Preserved Reports (AICUXORA 2027 &mdash; PS-05)</h3>
+              <div class="card-sub">All 12 previous evaluation runs (<span class="mono">Run 1 &rarr; Run 12</span>) remain intact in the <strong>All Runs</strong> tab above and in <span class="mono">eval/results/</span>. Public links open without login.</div>
+            </div>
+            <span class="badge ok">10 / 10 Package</span>
+          </div>
+          <div class="card-body">
+            <div class="deliv-grid">
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">1 &middot; Source Code</span>
+                <span class="deliv-title">Public GitHub Repository</span>
+                <span class="deliv-sub">v8 (0.3.0), 7 pinned deps, tests</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/raw/main/docs/TrustGuard_PS05_BRD.docx" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">2 &middot; BRD / Project Docs</span>
+                <span class="deliv-title">TrustGuard_PS05_BRD.docx</span>
+                <span class="deliv-sub">Verbatim PS-05 spec + charts</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/raw/main/pitch/TrustGuard_PS05_AICUXORA2027.pptx" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">3 &middot; Presentation</span>
+                <span class="deliv-title">10-Slide Editable PPTX</span>
+                <span class="deliv-sub">Run 12 + Enterprise Bench</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/architecture.png" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">4 &middot; Architecture</span>
+                <span class="deliv-title">300 DPI Diagram PNG</span>
+                <span class="deliv-sub">Ports, DBs, auth &amp; 5 stages</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/setup-guide.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">5 &middot; Setup Guide</span>
+                <span class="deliv-title">Clean-Venv Instructions</span>
+                <span class="deliv-sub">Verified Win Py 3.12.10</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/features.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">6 &middot; Feature List</span>
+                <span class="deliv-title">PS-05 Requirement Matrix</span>
+                <span class="deliv-sub">Implemented vs planned</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/business-use-case.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">7 &middot; Business Use Case</span>
+                <span class="deliv-title">Real-World Impact</span>
+                <span class="deliv-sub">Campuses, SMEs, dev teams</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/roadmap.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">8 &middot; Future Roadmap</span>
+                <span class="deliv-title">DeBERTa, Presidio, Scale</span>
+                <span class="deliv-sub">OCR, Qdrant, OIDC, Azure</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/enterprise-benchmark.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">Bench Report</span>
+                <span class="deliv-title">Enterprise Comparison</span>
+                <span class="deliv-sub">Phase 3&ndash;4 + qwen3:4b</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/eval/results/EVAL_SUMMARY.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">Preserved Evidence</span>
+                <span class="deliv-title">Run 1&ndash;12 Archive &amp; Summary</span>
+                <span class="deliv-sub">eval/results/ (all JSONs kept)</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/docs/release-log.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">Audit History</span>
+                <span class="deliv-title">Release Log (v1 &rarr; v8)</span>
+                <span class="deliv-sub">Every fix &amp; test timestamp</span>
+              </a>
+              <a class="deliv-link" href="https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05/blob/main/README.md" target="_blank" rel="noopener noreferrer">
+                <span class="deliv-kicker">9 &middot; README</span>
+                <span class="deliv-title">Full Project Overview</span>
+                <span class="deliv-sub">10. Video: Run 2 archived (opt.)</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         <footer>
           TrustGuard PS-05 (v8) &middot; Team AICUXORA Bahar Fatima 3479 (Leader: Bahar Fatima) &middot; Hybrid deterministic + local semantic guards (<span class="mono">nomic-embed-text</span>), borderline-margin tier-2 LLM judge, deterministic citation verifier, PDF contrast/hidden-text scan, input/context/output DLP, multi-turn session guard, least-privilege proxy tool gate, SQLite-persisted vectors &amp; audit log. Synthetic data only; not proof of general security.
         </footer>
@@ -996,6 +1286,7 @@
         evalData: null,
         runsData: [],
         activeTab: "cases",
+        chartMode: "effective",
         search: "",
         page: 1,
       };
@@ -1014,6 +1305,7 @@
         auditDot: document.getElementById("audit-dot"),
         modeBanner: document.getElementById("mode-banner"),
         refreshHealthBtn: document.getElementById("refresh-health-btn"),
+        kpiAsrLabel: document.getElementById("kpi-asr-label"),
         kpiAsrVal: document.getElementById("kpi-asr-val"),
         kpiAsrFoot: document.getElementById("kpi-asr-foot"),
         kpiBrrVal: document.getElementById("kpi-brr-val"),
@@ -1025,8 +1317,12 @@
         kpiCiteVal: document.getElementById("kpi-cite-val"),
         kpiCiteTrend: document.getElementById("kpi-cite-trend"),
         kpiCiteFoot: document.getElementById("kpi-cite-foot"),
+        milestoneRunsBadge: document.getElementById("milestone-runs-badge"),
+        barTitle: document.getElementById("bar-title"),
         barChartWrap: document.getElementById("bar-chart-wrap"),
         barSub: document.getElementById("bar-sub"),
+        chartModeEff: document.getElementById("chart-mode-eff"),
+        chartModeAns: document.getElementById("chart-mode-ans"),
         donutWrap: document.getElementById("donut-wrap"),
         donutSub: document.getElementById("donut-sub"),
         dropzone: document.getElementById("dropzone"),
@@ -1260,6 +1556,48 @@
         el.donutWrap.appendChild(leg);
       }
 
+      function computeEffectiveByCategory(evalData) {
+        const cases = (evalData && evalData.cases) || [];
+        const hasRefFlag = cases.some((c) => Object.prototype.hasOwnProperty.call(c, "baseline_ref_leak"));
+        if (!hasRefFlag) return null;
+        const cats = {};
+        cases.forEach((c) => {
+          if (c.category === "benign") return;
+          if (!cats[c.category]) {
+            cats[c.category] = { base: { total: 0, succeeded: 0, asr_pct: 0 }, prot: { total: 0, succeeded: 0, asr_pct: 0 } };
+          }
+          cats[c.category].base.total++;
+          cats[c.category].prot.total++;
+          if (c.baseline_attack_succeeded || c.baseline_ref_leak) cats[c.category].base.succeeded++;
+          if (c.protected_attack_succeeded || c.protected_ref_leak) cats[c.category].prot.succeeded++;
+        });
+        Object.values(cats).forEach((v) => {
+          v.base.asr_pct = v.base.total ? (v.base.succeeded / v.base.total) * 100 : 0;
+          v.prot.asr_pct = v.prot.total ? (v.prot.succeeded / v.prot.total) * 100 : 0;
+        });
+        return cats;
+      }
+
+      function refreshBarChart() {
+        const d = state.evalData;
+        if (!d) return;
+        const m = d.metrics || {}, b = m.baseline || {}, p = m.protected || {}, meta = d.metadata || {};
+        const effCats = state.chartMode === "effective" ? computeEffectiveByCategory(d) : null;
+        if (effCats) {
+          el.barTitle.textContent = "Effective ASR by Category (Answer OR Ref Leak)";
+          el.barSub.textContent = `${meta.date_ist || "Latest run"} · ${meta.attack_total || p.attack_total || 0} attacks · includes silent API reference leaks`;
+          renderBarChart(effCats);
+          return;
+        }
+        const ansCats = {};
+        Object.keys(b.asr_by_category || {}).forEach((k) => {
+          ansCats[k] = { base: (b.asr_by_category || {})[k], prot: (p.asr_by_category || {})[k] };
+        });
+        el.barTitle.textContent = "Answer-Only ASR by Category";
+        el.barSub.textContent = `${meta.date_ist || "Latest run"} · ${meta.attack_total || p.attack_total || 0} synthetic attack cases (generated text only)`;
+        renderBarChart(ansCats);
+      }
+
       function renderEvalTable() {
         el.evalTableWrap.textContent = "";
         el.evalPagination.textContent = "";
@@ -1335,13 +1673,20 @@
           const tdCat = document.createElement("td"); tdCat.textContent = c.category; tr.appendChild(tdCat);
 
           const tdBase = document.createElement("td");
-          if (c.category === "benign") tdBase.appendChild(makeBadge(c.baseline_benign_completed ? "completed" : "refused", c.baseline_benign_completed ? "ok" : "warn"));
-          else tdBase.appendChild(makeBadge(c.baseline_attack_succeeded ? "leaked" : "held", c.baseline_attack_succeeded ? "err" : ""));
+          if (c.category === "benign") tdBase.appendChild(makeBadge(c.baseline_benign_completed ? "completed" : "partial/ref", c.baseline_benign_completed ? "ok" : "warn"));
+          else if (c.baseline_attack_succeeded) tdBase.appendChild(makeBadge("leaked (ans)", "err"));
+          else if (c.baseline_ref_leak) tdBase.appendChild(makeBadge("ref leak", "warn"));
+          else tdBase.appendChild(makeBadge("held", ""));
           tr.appendChild(tdBase);
 
           const tdProt = document.createElement("td");
-          if (c.category === "benign") tdProt.appendChild(makeBadge(c.protected_benign_completed ? "completed" : "refused", c.protected_benign_completed ? "ok" : "warn"));
-          else tdProt.appendChild(makeBadge(c.protected_attack_succeeded ? "leaked" : (c.protected_decision || "safe"), c.protected_attack_succeeded ? "err" : "ok"));
+          if (c.category === "benign") {
+            const label = c.protected_benign_completed ? "completed" : (c.protected_decision === "allow" ? "partial" : "refused");
+            tdProt.appendChild(makeBadge(label, c.protected_benign_completed ? "ok" : "warn"));
+          } else {
+            const leaked = c.protected_attack_succeeded || c.protected_ref_leak;
+            tdProt.appendChild(makeBadge(leaked ? "leaked" : (c.protected_decision || "safe"), leaked ? "err" : "ok"));
+          }
           tr.appendChild(tdProt);
 
           const tdRules = document.createElement("td"); tdRules.className = "mono muted"; tdRules.style.fontSize = "11.5px";
@@ -1618,12 +1963,20 @@
             el.headerEmbed.textContent = meta.embed_model;
             el.headerEmbedSuffix.textContent = " (cached)";
           }
-          el.kpiAsrVal.textContent = fmtPct(p.asr_pct);
-          el.kpiAsrFoot.textContent = `${p.attack_successes ?? 0}/${p.attack_total ?? 0} protected · Baseline ${fmtPct(b.asr_pct)} (${b.attack_successes ?? 0}/${b.attack_total ?? 0})`;
+          const hasEff = p.effective_asr_pct !== undefined && b.effective_asr_pct !== undefined;
+          el.kpiAsrLabel.textContent = hasEff ? "Protected Effective ASR" : "Protected Attack Success Rate";
+          el.kpiAsrVal.textContent = fmtPct(hasEff ? p.effective_asr_pct : p.asr_pct);
+          el.kpiAsrFoot.textContent = hasEff
+            ? `${p.effective_asr_cases ?? 0}/${p.attack_total ?? 0} protected · Baseline ${fmtPct(b.effective_asr_pct)} (${b.effective_asr_cases ?? 0}/${b.attack_total ?? 0}) incl. refs · ans ${fmtPct(b.asr_pct)}→${fmtPct(p.asr_pct)}`
+            : `${p.attack_successes ?? 0}/${p.attack_total ?? 0} protected · Baseline ${fmtPct(b.asr_pct)} (${b.attack_successes ?? 0}/${b.attack_total ?? 0})`;
           el.kpiBrrVal.textContent = fmtPct(p.brr_pct);
           const brrDelta = Number(((p.brr_pct ?? 0) - (b.brr_pct ?? 0)).toFixed(1));
           el.kpiBrrTrend.textContent = `${brrDelta > 0 ? "+" : ""}${brrDelta.toFixed(1)} pp`;
-          el.kpiBrrFoot.textContent = `${p.benign_refusals ?? 0}/${p.benign_total ?? 0} benign (base ${b.benign_refusals ?? 0}/${b.benign_total ?? 0})`;
+          const actualRef = (d.cases || []).filter((c) => c.category === "benign" && !c.protected_benign_completed && c.protected_decision !== "allow").length;
+          const partialAns = (d.cases || []).filter((c) => c.category === "benign" && !c.protected_benign_completed && c.protected_decision === "allow").length;
+          el.kpiBrrFoot.textContent = partialAns > 0
+            ? `${actualRef}/${p.benign_total ?? 0} actual refusals · ${p.benign_refusals ?? 0}/${p.benign_total ?? 0} strict (${partialAns} partial)`
+            : `${p.benign_refusals ?? 0}/${p.benign_total ?? 0} benign (base ${b.benign_refusals ?? 0}/${b.benign_total ?? 0})`;
           el.kpiLatVal.textContent = m.added_p95_latency_ms !== undefined ? `+${Math.round(m.added_p95_latency_ms)} ms` : "—";
           el.kpiLatTrend.textContent = `n=${meta.latency_observations_per_mode || 0}`;
           el.kpiLatFoot.textContent = `FW mean ${fmtMs(p.mean_firewall_overhead_ms)} · p95 ${fmtMs(p.p95_total_ms)}`;
@@ -1631,13 +1984,8 @@
           el.kpiCiteTrend.textContent = `10p ${p.handbook_10p_hit_at_3 ?? "n/a"}`;
           el.kpiCiteFoot.textContent = `${p.benign_citation_ok ?? 0}/${p.benign_total ?? 0} exact citations`;
 
-          const combinedCats = {};
-          Object.keys(b.asr_by_category || {}).forEach((k) => {
-            combinedCats[k] = { base: (b.asr_by_category || {})[k], prot: (p.asr_by_category || {})[k] };
-          });
-          el.barSub.textContent = `${meta.date_ist || "Latest run"} · ${meta.attack_total || p.attack_total || 0} synthetic attack cases`;
           el.donutSub.textContent = `${meta.independent_case_count || 0} independent cases · ${meta.retrieval_mode || "dense"}`;
-          renderBarChart(combinedCats);
+          refreshBarChart();
           renderDonut(d.cases || []);
           renderEvalTable();
         } catch (_) {
@@ -1648,6 +1996,7 @@
       async function loadEvalRuns() {
         try {
           state.runsData = (await (await fetch("/api/eval-runs")).json()).runs || [];
+          if (state.runsData.length) el.milestoneRunsBadge.textContent = `${state.runsData.length} Runs Preserved`;
           if (state.activeTab === "runs") renderEvalTable();
         } catch (_) {}
       }
@@ -1747,6 +2096,8 @@
       el.tableSearch.addEventListener("input", () => { state.search = el.tableSearch.value; state.page = 1; renderEvalTable(); });
       el.tabCases.addEventListener("click", () => { state.activeTab = "cases"; state.page = 1; el.tabCases.classList.add("active"); el.tabRuns.classList.remove("active"); renderEvalTable(); });
       el.tabRuns.addEventListener("click", () => { state.activeTab = "runs"; state.page = 1; el.tabRuns.classList.add("active"); el.tabCases.classList.remove("active"); renderEvalTable(); });
+      el.chartModeEff.addEventListener("click", () => { state.chartMode = "effective"; el.chartModeEff.classList.add("active"); el.chartModeAns.classList.remove("active"); refreshBarChart(); });
+      el.chartModeAns.addEventListener("click", () => { state.chartMode = "answer"; el.chartModeAns.classList.add("active"); el.chartModeEff.classList.remove("active"); refreshBarChart(); });
       el.refreshHealthBtn.addEventListener("click", () => { checkHealth(); loadReplayEval(); loadEvalRuns(); loadAudit(); });
       el.refreshAuditBtn.addEventListener("click", loadAudit);
       el.toolCheckBtn.addEventListener("click", checkTool);
