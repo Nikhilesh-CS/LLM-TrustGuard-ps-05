@@ -4,7 +4,7 @@
 **Slide limit:** 10 slides (exact count: 10)  
 **Team:** Roaster — Leader: Bahar *(additional member names/contributions: `[TBD — add if applicable]`)*  
 **Repo URL:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
-**Public Demo URL:** `[TBD — pending approval to deploy Render Free Replay]`
+**Public Demo URL:** https://llm-firewall-ps05-demo.onrender.com *(non-live cached Run 9 replay, verified `2026-12-25 17:30 IST`)*
 
 ---
 
@@ -61,6 +61,6 @@ We do not claim to be first of our kind; this composes established defense-in-de
 
 ## Slide 10 — Repository & Demo Links
 - **GitHub Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
-- **Public Demo Link:** `[TBD — Render Free DEMO_MODE=replay ready in render.yaml]`
+- **Public Demo Link:** https://llm-firewall-ps05-demo.onrender.com *(Render Free `DEMO_MODE=replay`, verified `2026-12-25 17:30 IST`)*
 - **Verified Artifacts:** `eval/results/eval_latest.json` (all **9** runs preserved), `eval/results/blind_probes_v6.json`, `results/verify_latest.json` (`12/13` strict), `tests/test_firewall.py` (`32/32 PASS`), `docs/architecture.md`.
 - **Track:** AICUXORA 2027 — Cybersecurity `PS-05`

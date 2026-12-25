@@ -1,6 +1,8 @@
 # Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention (AICUXORA 2027 — Cybersecurity PS-05)
 
-**Team:** Roaster — **Leader:** Bahar
+**Team:** Roaster — **Leader:** Bahar  
+**Public GitHub Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
+**Public Demo URL (non-live cached replay, \$0 Render Free):** https://llm-firewall-ps05-demo.onrender.com *(verified `2026-12-25 17:30 IST`; laptop off; serves cached Run 9 metrics, `/api/eval-runs`, `/api/audit`, `/api/tools/check`, and returns honest HTTP `503` on live `/api/upload` and `/api/ask`)*
 
 ## 1. Purpose and Exact Prototype Scope
 
