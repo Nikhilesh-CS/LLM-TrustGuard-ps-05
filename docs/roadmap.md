@@ -1,6 +1,8 @@
 # Future Roadmap & Scalability Plan — TrustGuard PS-05
 
-**Team:** `AICUXORA Bahar Fatima 3479` (Leader: Bahar Fatima)  
+**Team:** `AICUXORA Bahar Fatima 3479`  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Problem Statement:** AICUXORA 2027 — Cybersecurity `PS-05`  
 
 This roadmap separates **implemented `v8` capabilities** from **planned future engineering** (Round 2 offline demo and beyond). Nothing listed below is claimed as already built.

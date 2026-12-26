@@ -4,7 +4,8 @@
 **Problem Statement:** ID **`5`** (`PS-05`) — *Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention.*  
 **Category:** Generative AI & LLM Security  
 **Team:** `AICUXORA Bahar Fatima 3479` (6 registered participants · Confirmed on portal)  
-**Team Leader:** Bahar Fatima  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Project Name:** TrustGuard PS-05 (`v8`, version `0.3.0`)  
 **Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
 **Public Replay Demo (`$0` Render Free, non-live):** https://llm-firewall-ps05-demo.onrender.com  

@@ -1,7 +1,9 @@
 # Feature List & Official PS-05 Requirement Mapping
 
 **Project:** TrustGuard PS-05 (`v8`, `0.3.0`)  
-**Team:** `AICUXORA Bahar Fatima 3479` (Leader: Bahar Fatima)  
+**Team:** `AICUXORA Bahar Fatima 3479`  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Problem Statement:** AICUXORA 2027 — Cybersecurity `PS-05`  
 
 Every item below is labeled honestly as **Implemented**, **Partial**, or **Planned / Not Implemented**.

@@ -2,7 +2,9 @@
 
 **Title:** Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention (`TrustGuard PS-05`, `v8`)  
 **Slide limit:** 10 slides (exact count: 10)  
-**Team:** `AICUXORA Bahar Fatima 3479` *(6 registered participants · Confirmed on portal)* — **Leader:** Bahar Fatima  
+**Team:** `AICUXORA Bahar Fatima 3479` *(6 registered participants · Confirmed on portal)*  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Editable PPTX (10 slides):** [TrustGuard_PS05_AICUXORA2027.pptx](TrustGuard_PS05_AICUXORA2027.pptx)  
 **Repo URL:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
 **Public Demo URL:** https://llm-firewall-ps05-demo.onrender.com *(non-live cached replay; verified `v8` / Run 12, `2026-12-25 20:44 IST`; HTTP `503` on live `/api/ask` and multipart `/api/upload`)*

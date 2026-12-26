@@ -1,5 +1,6 @@
 # Enterprise Security Benchmark Summary (Phases 3 & 4)
 
+**Team:** `AICUXORA Bahar Fatima 3479` · **Leader:** Bahar Fathima · **Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 Independent isolated benchmark executed outside the application repository (`E:\Cybersecurity\PS05-Benchmark`) using identical local model (`qwen2.5:3b`, Ollama `0.32.7`), documents, prompts, and retrieved excerpts on Windows 11 Pro · `15.82 GiB` RAM · `NVIDIA GeForce RTX 2050 (4096 MiB)`.
 
 ## 1. Status Labels

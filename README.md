@@ -1,6 +1,8 @@
 # Context-Aware LLM Firewall for Prompt Injection and Data Leakage Prevention (AICUXORA 2027 — Cybersecurity PS-05)
 
-**Team:** `AICUXORA Bahar Fatima 3479` *(6 registered participants · Confirmed on portal)* — **Team Leader:** Bahar Fatima  
+**Team:** `AICUXORA Bahar Fatima 3479` *(6 registered participants · Confirmed on portal)*  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Official Problem Statement:** AICUXORA 2027 — Cybersecurity Domain, ID **`5`** (`PS-05`, *Generative AI & LLM Security*)  
 **Public GitHub Repository:** https://github.com/Nikhilesh-CS/LLM-TrustGuard-ps-05  
 **Public Demo URL (non-live cached replay, \$0 Render Free):** https://llm-firewall-ps05-demo.onrender.com *(verified `2026-12-25 20:44 IST`; laptop off; serves `v8` / Run 12 — `12` runs, `cite=100.0%`, `added_p95=375.39 ms`; returns honest HTTP `503` on live `/api/ask` and multipart `/api/upload`)*

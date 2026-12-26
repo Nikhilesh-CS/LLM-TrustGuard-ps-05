@@ -1,6 +1,8 @@
 # Installation & Setup Guide — TrustGuard PS-05 (`v8`)
 
-**Team:** `AICUXORA Bahar Fatima 3479` (Leader: Bahar Fatima)  
+**Team:** `AICUXORA Bahar Fatima 3479`  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Problem Statement:** AICUXORA 2027 — Cybersecurity `PS-05`  
 
 ---

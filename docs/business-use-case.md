@@ -1,6 +1,8 @@
 # Business Use Case — TrustGuard PS-05
 
-**Team:** `AICUXORA Bahar Fatima 3479` (Leader: Bahar Fatima)  
+**Team:** `AICUXORA Bahar Fatima 3479`  
+**Team Leader:** Bahar Fathima  
+**Team Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Problem Statement:** AICUXORA 2027 — Cybersecurity `PS-05`  
 
 ---

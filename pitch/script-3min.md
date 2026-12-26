@@ -1,5 +1,6 @@
 # 3-Minute Pitch Script — AICUXORA 2027 (Cybersecurity PS-05)
 
+**Team:** `AICUXORA Bahar Fatima 3479` · **Leader:** Bahar Fathima · **Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 **Target duration:** `3:00` (~415 spoken words + brief visual pauses)  
 **Note:** Video is marked optional by the team; archived `pitch/assets/ps05_firewall_demo_chrome.mp4` is the earlier Run 2 recording (non-v8).
 

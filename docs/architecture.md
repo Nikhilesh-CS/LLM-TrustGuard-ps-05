@@ -1,5 +1,6 @@
 # Architecture (Matches Actual v8 Implementation)
 
+**Team:** `AICUXORA Bahar Fatima 3479` · **Leader:** Bahar Fathima · **Members:** Nikhilesh Shingade, Rufiya, Navyasree, Balaji, Yashwanth Sai  
 This diagram reflects only the components implemented in `E:\Cybersecurity PS-05`.  
 **Standalone visual export (300 DPI PNG):** [architecture.png](architecture.png)
 
